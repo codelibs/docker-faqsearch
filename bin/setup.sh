@@ -35,10 +35,11 @@ fi
 # not through a data store connector like fess-ds-git (codesearch's Git crawl).
 fess_plugins=""
 
-# fess-themes branch to fetch the helpdesk theme from.
+# fess-themes branch to fetch the helpdesk theme from (default: 15.10.x, the
+# branch that matches the Fess 15.10 pinned in .env.example).
 # Override with FESS_THEMES_BRANCH=<branch> to test theme changes from another
 # branch.
-fess_themes_branch="${FESS_THEMES_BRANCH:-main}"
+fess_themes_branch="${FESS_THEMES_BRANCH:-15.10.x}"
 
 # fess-themes source repo. Defaults to the public GitHub repo; override with
 # FESS_THEMES_REPO=/path/to/local/fess-themes to fetch from a local checkout.
