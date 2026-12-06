@@ -31,7 +31,7 @@ env_get() {
 }
 # Keep this fallback in sync with .env.example and compose.yaml.
 FESS_VERSION="${FESS_VERSION:-$(env_get FESS_VERSION)}"
-FESS_VERSION="${FESS_VERSION:-snapshot}"
+FESS_VERSION="${FESS_VERSION:-15.10.0}"
 
 overlay="${base_dir}/conf/fess_config.overlay.properties"
 local_overlay="${base_dir}/conf/fess_config.local.properties"

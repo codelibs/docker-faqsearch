@@ -90,9 +90,10 @@ $ bash ./bin/setup.sh
 ```
 
 > **Working on the theme itself?** `setup.sh` fetches `helpdesk` from the
-> `main` branch of the public fess-themes repo by default. Override either end
-> to test unreleased theme changes — `FESS_THEMES_REPO` accepts anything
-> `git clone` does, including a local filesystem path:
+> `15.10.x` branch of the public fess-themes repo by default, which matches
+> Fess 15.10. Override either end to test unreleased theme changes —
+> `FESS_THEMES_REPO` accepts anything `git clone` does, including a local
+> filesystem path:
 >
 > ```bash
 > FESS_THEMES_REPO=/path/to/local/fess-themes \
@@ -134,7 +135,7 @@ common way to misconfigure this demo.
 `{role}admin-api` permission on the Admin Access Token page
 ([http://localhost:8080/admin/accesstoken/](http://localhost:8080/admin/accesstoken/)).
 For more details, see the
-[Admin Access Token Guide](https://fess.codelibs.org/15.7/admin/accesstoken-guide.html).
+[Admin Access Token Guide](https://fess.codelibs.org/15.10/admin/accesstoken-guide.html).
 
 ### Install fessctl
 
@@ -207,7 +208,7 @@ docker compose -f compose.yaml down
 usable answers on stock Fess defaults.** `conf/fess_config.overlay.properties`
 sets all of them; this section explains *why*, since the reasons are
 non-obvious (they duplicate the theme's own README —
-[fess-themes/themes/helpdesk/README.md](https://github.com/codelibs/fess-themes/blob/main/themes/helpdesk/README.md)
+[fess-themes/themes/helpdesk/README.md](https://github.com/codelibs/fess-themes/blob/15.10.x/themes/helpdesk/README.md)
 — for anyone reading only this repo):
 
 ```properties
