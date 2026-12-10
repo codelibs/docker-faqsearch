@@ -35,3 +35,9 @@
 
 # ===== Python bytecode =====
 __pycache__/
+
+# ===== The demo site: build output of content-src (bin/setup-content.sh) =====
+/data/content/
+/data/content.stamp
+# bin/package-content.sh writes its zip here by default
+/dist/

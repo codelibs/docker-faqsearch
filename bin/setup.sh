@@ -28,6 +28,12 @@ if [ -n "${differs:-}" ]; then
   echo "         Keep it only if that is intended. Otherwise remove .env and run setup.sh again" >&2
   echo "         (see \"Updating\" in the README)." >&2
 fi
+# A setting: the environment wins over .env.
+setting() {
+  local name="$1" value="${!1:-}"
+  [ -n "${value}" ] || value=$(env_pin .env "${name}")
+  printf '%s' "${value}"
+}
 # fess-script-groovy is no longer downloaded: the Groovy script engine is
 # bundled in Fess core since 15.0.
 # No Fess data store plugins are needed for this demo: the FAQ content is
@@ -60,6 +66,12 @@ mkdir -p ${base_dir}/data/opensearch/usr/share/opensearch/data
 mkdir -p ${base_dir}/data/opensearch/usr/share/opensearch/config/dictionary
 mkdir -p ${base_dir}/data/content
 mkdir -p ${base_dir}/data/semantic
+
+# --- The demo site (data/content) is not committed: build it from content-src, or unpack the
+# prebuilt zip of CONTENT_ZIP_URL (see .env.example and bin/setup-content.sh). Does nothing
+# when data/content already comes from the same inputs.
+CONTENT_ZIP_URL=$(setting CONTENT_ZIP_URL) CONTENT_ZIP_SHA256=$(setting CONTENT_ZIP_SHA256) \
+  bash ${base_dir}/bin/setup-content.sh || exit 1
 
 rm -f ${base_dir}/data/fess/usr/share/fess/app/WEB-INF/plugin/fess-*.jar
 
