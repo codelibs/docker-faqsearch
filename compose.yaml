@@ -1,7 +1,8 @@
 services:
   fess01:
     container_name: fess01
-    image: ghcr.io/codelibs/fess:${FESS_VERSION:-15.10.0}
+    # FESS_IMAGE overrides the image, for a locally built one (.env.example).
+    image: ${FESS_IMAGE:-ghcr.io/codelibs/fess:${FESS_VERSION:-15.10.0}}
     ports:
       - "8080:8080"
     depends_on:
@@ -40,6 +41,16 @@ services:
         -Dfess.system.content_chunker.length.overlap=0
         -Dfess.system.content_chunker.search.knn.k=${KNN_K:-50}
         -Dfess.system.content_chunker.search.min_score=${SEMANTIC_MIN_SCORE:-0.83}
+      # AI summary (opt-in): bin/fess-entrypoint.sh turns these into Fess
+      # settings only when the key of LLM_PROVIDER is set; the key becomes the
+      # environment variable FESS_CONFIG_RAG_LLM_<PROVIDER>_API_KEY, not a JVM
+      # option (which ps and docker top show). Empty values mean "not set".
+      - "LLM_PROVIDER=${LLM_PROVIDER:-gemini}"
+      - "GEMINI_API_KEY=${GEMINI_API_KEY:-}"
+      - "ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}"
+      - "GEMINI_MODEL=${GEMINI_MODEL:-}"
+      - "CLAUDE_MODEL=${CLAUDE_MODEL:-}"
+      - "CLAUDE_API_URL=${CLAUDE_API_URL:-}"
     entrypoint: ["sh", "/fess-entrypoint.sh"]
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost:8080/api/v2/health >/dev/null || exit 1"]

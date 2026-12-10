@@ -15,6 +15,28 @@
 # Note: a value for the same key inside /opt/fess/system.properties would take
 # precedence over this -D, so the key is intentionally kept out of that file
 # (see data/fess/opt/fess/system.properties.template).
+#
+# AI summary (opt-in). When the API key of LLM_PROVIDER (gemini | claude) is set,
+# this wrapper enables the summary above the search results:
+#   rag.llm.name=<provider>   system.properties channel -> -Dfess.system.*
+#   rag.summary.enabled=true  fess_config.properties channel -> -Dfess.config.*
+#   rag.llm.<provider>.model  fess_config.properties channel -> -Dfess.config.*
+#                             (only when GEMINI_MODEL / CLAUDE_MODEL is set)
+#   rag.llm.claude.api.url    fess_config.properties channel -> -Dfess.config.*
+#                             (only when CLAUDE_API_URL is set, e.g. a mock server or
+#                             a proxy of the Anthropic API; empty = api.anthropic.com)
+#   rag.llm.<provider>.api.key  fess_config.properties channel, passed as the
+#                             environment variable FESS_CONFIG_RAG_LLM_<P>_API_KEY
+#                             (Fess 15.10+). A -D option would show the key in ps,
+#                             docker top and the command line of every crawler job.
+# rag.chat.enabled is deliberately not set: the summary needs only
+# rag.summary.enabled, rag.llm.name, the key and the plugin jar. None of these keys
+# may be written into /opt/fess/system.properties (it would win over the -D).
+# Without a key nothing LLM-related is set and search stays plain.
+#
+# Dry run: `sh fess-entrypoint.sh --print-options` prints the resulting
+# FESS_JAVA_OPTS and the names (never the values) of the exported key variables,
+# then exits without starting Fess.
 set -eu
 
 MODEL_ID_FILE="${SEMANTIC_MODEL_ID_FILE:-/semantic/model_id}"
@@ -28,6 +50,46 @@ if [ -r "${MODEL_ID_FILE}" ]; then
   fi
 else
   echo "[fess-entrypoint] WARN: ${MODEL_ID_FILE} not found; semantic search disabled until set."
+fi
+
+PLUGIN_DIR="${FESS_PLUGIN_DIR:-/usr/share/fess/app/WEB-INF/plugin}"
+provider="${LLM_PROVIDER:-gemini}"
+case "${provider}" in
+  gemini) llm_key="${GEMINI_API_KEY:-}"; llm_model="${GEMINI_MODEL:-}"; key_var=FESS_CONFIG_RAG_LLM_GEMINI_API_KEY ;;
+  claude) llm_key="${ANTHROPIC_API_KEY:-}"; llm_model="${CLAUDE_MODEL:-}"; key_var=FESS_CONFIG_RAG_LLM_CLAUDE_API_KEY ;;
+  *)      llm_key=""; llm_model=""; key_var="" ;;
+esac
+# The raw variables are consumed here, so that no child process inherits them.
+unset GEMINI_API_KEY ANTHROPIC_API_KEY
+
+llm_key_var=""
+if [ "${provider}" != "gemini" ] && [ "${provider}" != "claude" ]; then
+  echo "[fess-entrypoint] WARN: LLM_PROVIDER=${provider} is not gemini or claude; AI summary disabled."
+elif [ -z "${llm_key}" ]; then
+  echo "[fess-entrypoint] No API key for LLM_PROVIDER=${provider}; AI summary disabled (plain search)."
+elif ! ls "${PLUGIN_DIR}"/fess-llm-"${provider}"-*.jar >/dev/null 2>&1; then
+  echo "[fess-entrypoint] WARN: an API key is set, but no fess-llm-${provider} plugin jar is in ${PLUGIN_DIR}; AI summary disabled. Run bin/setup.sh and recreate the container."
+else
+  llm_key_var="${key_var}"
+  llm_api_url=""
+  [ "${provider}" = "claude" ] && llm_api_url="${CLAUDE_API_URL:-}"
+  export "${llm_key_var}=${llm_key}"
+  opts="-Dfess.system.rag.llm.name=${provider} -Dfess.config.rag.summary.enabled=true"
+  if [ -n "${llm_model}" ]; then
+    opts="${opts} -Dfess.config.rag.llm.${provider}.model=${llm_model}"
+  fi
+  if [ -n "${llm_api_url}" ]; then
+    opts="${opts} -Dfess.config.rag.llm.claude.api.url=${llm_api_url}"
+  fi
+  export FESS_JAVA_OPTS="${FESS_JAVA_OPTS:-} ${opts}"
+  echo "[fess-entrypoint] AI summary enabled (provider=${provider}, model=${llm_model:-plugin default}); key passed as ${llm_key_var}."
+fi
+unset llm_key
+
+if [ "${1:-}" = "--print-options" ]; then
+  echo "FESS_JAVA_OPTS=${FESS_JAVA_OPTS:-}"
+  echo "exported key variable: ${llm_key_var:-<none>}"
+  exit 0
 fi
 
 exec /usr/share/fess/run.sh "$@"
