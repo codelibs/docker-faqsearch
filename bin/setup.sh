@@ -66,6 +66,7 @@ mkdir -p ${base_dir}/data/opensearch/usr/share/opensearch/data
 mkdir -p ${base_dir}/data/opensearch/usr/share/opensearch/config/dictionary
 mkdir -p ${base_dir}/data/content
 mkdir -p ${base_dir}/data/semantic
+mkdir -p ${base_dir}/data/model/zip
 
 # --- The demo site (data/content) is not committed: build it from content-src, or unpack the
 # prebuilt zip of CONTENT_ZIP_URL (see .env.example and bin/setup-content.sh). Does nothing

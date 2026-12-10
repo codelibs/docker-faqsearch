@@ -1,0 +1,15 @@
+Third-party material used by this demo
+
+intfloat/multilingual-e5-small
+  Text embedding model (Liang Wang, Nan Yang, Xiaolong Huang, Linjun Yang, Rangan Majumder,
+  Furu Wei: "Multilingual E5 Text Embeddings: A Technical Report", 2024).
+  Licence: MIT, as stated in the model card (license: mit).
+  https://huggingface.co/intfloat/multilingual-e5-small
+
+  This repository does not contain or redistribute the weights. At the first start,
+  bin/fetch-embedding-model.py downloads the files onnx/model.onnx and onnx/tokenizer.json of the
+  original repository from huggingface.co at the revision pinned in that script, checks their
+  sha256, and packages them for OpenSearch ML Commons on the machine that runs the demo. The
+  only change to the files is the maximum length (truncation) set in tokenizer.json. The
+  packaged copy stays under data/model/ (git-ignored) and in the OpenSearch index of the demo;
+  if you publish a copy of either, keep this notice with it.

@@ -36,6 +36,9 @@
 # ===== Python bytecode =====
 __pycache__/
 
+# ===== Embedding model: Hugging Face download cache and the packaged zip (bin/fetch-embedding-model.py) =====
+/data/model/
+
 # ===== The demo site: build output of content-src (bin/setup-content.sh) =====
 /data/content/
 /data/content.stamp
