@@ -168,6 +168,10 @@ if [ ! -d ${base_dir}/data/fess/themes/helpdesk ]; then
   bash ${tmp_themes}/scripts/package.sh helpdesk
   unzip ${tmp_themes}/dist/helpdesk-*.zip -d ${base_dir}/data/fess/themes/helpdesk
   rm -rf ${tmp_themes}
+  # The theme shows the site name from its displayName (/api/v2/ui/config site_name) and a generic
+  # "Site search" label while that is still "HelpDesk". The demo is the site of Mirai City.
+  sed -i.bak 's/^displayName: .*/displayName: "みらい市"/' ${base_dir}/data/fess/themes/helpdesk/theme.yml
+  rm -f ${base_dir}/data/fess/themes/helpdesk/theme.yml.bak
 fi
 
 if [ ! -f ${base_dir}/data/fess/opt/fess/system.properties ]; then

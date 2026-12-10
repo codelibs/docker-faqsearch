@@ -50,6 +50,9 @@ MIN_CHARS, MAX_CHARS = 400, 1500  # h1 + body + contact block (what Fess indexes
 MIN_BODY_CHARS = 300  # the body alone
 WARN_CHARS = 1000  # content_chunker chunk size / helpdesk fragment size of the demo
 INDEX_PAGE_SIZE = 200  # links per category index page
+# The page's own heading repeats the title, so it is kept out of the index: a hit's excerpt is built
+# from the indexed text and would otherwise open with the title again.
+H1_OFF, H1_ON = "<!--googleoff: index-->", "<!--googleon: index-->"
 ERROR_LIMIT = 60  # errors listed on failure (all are counted)
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -664,7 +667,7 @@ def build(check_only, strict, out_dir=OUT_DIR):
             report.error(where, "body has no first paragraph (the answer)")
         elif re.match(r"^(#|\||[-*] |\d+\. )", page["body"].lstrip()):
             report.error(where, "the body must start with the answer paragraph (no heading, list or table first)")
-        main = f"<h1>{html.escape(page['title'], quote=False)}</h1>\n{body_html}\n{contact_html}"
+        main = f"{H1_OFF}<h1>{html.escape(page['title'], quote=False)}</h1>{H1_ON}\n{body_html}\n{contact_html}"
         n_total = len(plain_text(main))
         n_body = len(plain_text(body_html))
         page["chars"], page["body_chars"] = n_total, n_body
@@ -704,7 +707,7 @@ def build(check_only, strict, out_dir=OUT_DIR):
                 nxt = f' <a rel="next" href="{index_url(lang, cat, i + 1)}">{t["next"]}</a>' if i < count else ""
                 pager = f'<p class="pager">{prev}{t["page"]} {nums}{nxt}</p>\n'
             heading = name if count == 1 else f"{name} ({i}/{count})"
-            main = f"<h1>{html.escape(heading, quote=False)}</h1>\n<p>{html.escape(c['desc_en' if lang == 'en' else 'desc_ja'], quote=False)}</p>\n{pager}<ul>\n{items}\n</ul>\n{pager}"
+            main = f"{H1_OFF}<h1>{html.escape(heading, quote=False)}</h1>{H1_ON}\n<p>{html.escape(c['desc_en' if lang == 'en' else 'desc_ja'], quote=False)}</p>\n{pager}<ul>\n{items}\n</ul>\n{pager}"
             crumbs = [(t["home"], "/"), (name, f"/{lang}/{cat}/")] + ([(heading, index_url(lang, cat, i))] if i > 1 else [])
             rendered[index_url(lang, cat, i)] = page_shell(lang, heading, c["desc_en" if lang == "en" else "desc_ja"], crumbs, main, robots="noindex,follow")
 
@@ -724,7 +727,7 @@ def build(check_only, strict, out_dir=OUT_DIR):
         if cat_blocks:
             heading = "日本語のページ" if lang == "ja" else "Pages in English"
             sections.append(f'<section lang="{lang}"><h2>{heading}</h2>\n' + "\n".join(cat_blocks) + "</section>")
-    hub_main = f"<h1>みらい市（架空のデモサイト） / Mirai City (fictional demo site)</h1>\n<p>{T['ja']['hub_note']}</p>\n" + "\n".join(sections)
+    hub_main = f"{H1_OFF}<h1>みらい市（架空のデモサイト） / Mirai City (fictional demo site)</h1>{H1_ON}\n<p>{T['ja']['hub_note']}</p>\n" + "\n".join(sections)
     rendered["/index.html"] = page_shell("ja", "みらい市（架空のデモサイト） サイトマップ / Site map", "", [("ホーム", "/")], hub_main, robots="noindex,follow")
 
     # 4. empty plan slots are reported (not an error: the corpus is written in parallel)

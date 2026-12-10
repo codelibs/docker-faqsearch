@@ -98,7 +98,10 @@ default: see [AI summary](#ai-summary-opt-in). Without a key the demo is plain
 - **Theme files**: The helpdesk theme is fetched from
   [fess-themes](https://github.com/codelibs/fess-themes) by `setup.sh` and
   stored in `data/fess/themes/helpdesk/`. This directory is mounted into the
-  container at `/usr/share/fess/app/themes/helpdesk`.
+  container at `/usr/share/fess/app/themes/helpdesk`. `setup.sh` sets the
+  theme's `displayName` (in `theme.yml`) to `みらい市`: the theme shows that name
+  in the header and footer, and a generic "Site search" label while it is
+  still the default `HelpDesk`.
 - **Network**: `fess01`, `search01`, and `content` all join a dedicated
   bridge network (`faqsearch_net`) so `fess01` can resolve `http://content/`
   by container name. `fess01` waits on `content`'s healthcheck
