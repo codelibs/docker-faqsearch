@@ -4,14 +4,28 @@
 # publish as CONTENT_ZIP_SHA256. data/content is not touched: the site is built in a
 # temporary directory.
 #
-# Usage: bin/package-content.sh [OUTPUT_ZIP]      (default: dist/mirai-city-content.zip)
+# Usage: bin/package-content.sh [OUTPUT_ZIP | OUTPUT_DIR]
+#   default: dist/mirai-city-content-YYYYMMDD.zip, where YYYYMMDD is the UTC date of the
+#   packaging, or CONTENT_ZIP_DATE (YYYYMMDD) when that is set. An existing directory as the
+#   argument receives mirai-city-content-YYYYMMDD.zip; any other argument is the zip itself.
+#   The date is part of the file NAME only: the zip does not contain it, so it stays reproducible.
+#   Host the zip as https://fess.codelibs.org/datasets/docker-faqsearch/<that name> and set
+#   CONTENT_ZIP_URL / CONTENT_ZIP_SHA256 (the sha256 this script prints).
 #
 # The same sources give the same zip when made twice on one machine. Another machine may
 # deflate differently (another zlib), so publish one zip and pin its hash.
 set -euo pipefail
 
 base_dir=$(cd "$(dirname "$0")/.." && pwd)
-output="${1:-${base_dir}/dist/mirai-city-content.zip}"
+date_stamp="${CONTENT_ZIP_DATE:-$(date -u +%Y%m%d)}"
+case "${date_stamp}" in
+  [0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]) ;;
+  *) echo "ERROR: CONTENT_ZIP_DATE=${date_stamp} is not YYYYMMDD." >&2; exit 1 ;;
+esac
+output="${1:-${base_dir}/dist}"
+if [ -d "${output}" ]; then
+  output="${output%/}/mirai-city-content-${date_stamp}.zip"
+fi
 command -v python3 >/dev/null 2>&1 || { echo "ERROR: python3 is required." >&2; exit 1; }
 
 work_dir=$(mktemp -d)

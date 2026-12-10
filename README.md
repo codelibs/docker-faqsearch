@@ -317,12 +317,18 @@ second `setup.sh` skips the build until `content-src` changes.
 without touching `data/content` when the sha256 differs (it does not fall back to
 building), and unpacks it only after checking every entry (no absolute or `..`
 names, no links, no duplicates, `index.html` present). The zip holds exactly the
-files that `build.py` writes. `bin/package-content.sh [OUTPUT_ZIP]` makes it
-(default `dist/mirai-city-content.zip`; the site is built in a temporary directory) and prints
-its size and sha256; the zip is reproducible (sorted entries, fixed time and
+files that `build.py` writes. `bin/package-content.sh [OUTPUT_ZIP | OUTPUT_DIR]` makes it
+(default `dist/mirai-city-content-YYYYMMDD.zip`, the date being the UTC date of the
+packaging, or `CONTENT_ZIP_DATE=YYYYMMDD`; a directory as the argument receives that name;
+the date is in the file name only, never in the zip, so the content hash does not depend on it;
+the site is built in a temporary directory) and prints its size and sha256 (the
+`CONTENT_ZIP_SHA256` to pin); the zip is reproducible (sorted entries, fixed time and
 permissions, deflate level 9), so two runs give the same hash. Deflate output
-can differ with another zlib, so publish one zip and pin that hash. No default
-`CONTENT_ZIP_URL` is set: it is empty until a zip is hosted.
+can differ with another zlib, so publish one zip and pin that hash. The zip is
+meant to be hosted at
+`https://fess.codelibs.org/datasets/docker-faqsearch/mirai-city-content-YYYYMMDD.zip`,
+and `CONTENT_ZIP_URL` is expected to look like that. No default is set: it is empty
+until a zip is uploaded.
 
 The first version
 of the tables came from `content-src/seed_tables.py`; the CSV files are the
