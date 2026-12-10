@@ -33,7 +33,8 @@ rank fusion). A question phrased in other words than the page it needs — "大�
 either language. The embedding model runs inside OpenSearch (ML Commons), so
 the search itself stays self-contained.
 
-With an LLM API key, an **AI summary** card can appear above the results: a
+With an LLM API key (or a local model through Ollama), an **AI summary** card can
+appear above the results: a
 short answer with `[n]` citations to the top results of the same search. It
 needs a Fess build and a theme that are **not released yet**, so it is off by
 default: see [AI summary](#ai-summary-opt-in). Without a key the demo is plain
@@ -112,7 +113,8 @@ default: see [AI summary](#ai-summary-opt-in). Without a key the demo is plain
   query.
 - **AI summary** (opt-in; needs an unreleased Fess build and theme): `bin/setup.sh` installs the plugin
   jar of the chosen LLM provider, and `bin/fess-entrypoint.sh` switches the
-  feature on at container start when the provider's API key is set. See
+  feature on at container start when the provider's API key is set (for
+  `LLM_PROVIDER=ollama`, which needs no key, when it is chosen). See
   [AI summary](#ai-summary-opt-in).
 - **Management CLI (`fessctl`)**: The WebConfig and the demo seed data
   (labels, related content, related queries, search-log/suggest seeding) are
@@ -156,8 +158,8 @@ $ bash ./bin/setup.sh
    already present) — this is where `theme.default=helpdesk` lives
 5. Generate `data/fess/opt/fess/fess_config.properties` from the pinned base
    + faqsearch overlay
-6. If the API key of `LLM_PROVIDER` is set in `.env` (or the environment),
-   install that provider's LLM plugin jar (see [AI summary](#ai-summary-opt-in))
+6. If the API key of `LLM_PROVIDER` is set in `.env` (or the environment), or
+   `LLM_PROVIDER=ollama`, install that provider's LLM plugin jar (see [AI summary](#ai-summary-opt-in))
 
 Run it before the first `docker compose up`: Docker would otherwise create an
 empty `data/content`, and the crawl would find nothing.
@@ -348,7 +350,7 @@ holds the general questions (`bin/bench-search.sh -f bench/questions-generic.jso
 
 ## AI summary (opt-in)
 
-With an LLM API key the helpdesk theme shows an **AI summary** card above the
+With an LLM API key, or a local model served by Ollama, the helpdesk theme shows an **AI summary** card above the
 normal results: a few sentences with `[n]` citations that link to the cited
 pages, an "AI-generated, check the sources" notice, and the usual results
 below. It is an **Experimental** Fess feature (`POST /api/v2/search/summary`).
@@ -361,7 +363,9 @@ below. It is an **Experimental** Fess feature (`POST /api/v2/search/summary`).
 > the `helpdesk` theme 15.11.2 with the card
 > ([codelibs/fess-themes#121](https://github.com/codelibs/fess-themes/pull/121)),
 > and an LLM plugin jar. **Gemini** (`fess-llm-gemini`, published on
-> maven.codelibs.org for released Fess versions) is the documented provider.
+> maven.codelibs.org for released Fess versions) is the documented provider;
+> **Ollama** (`fess-llm-ollama`, also published, no key, a model on your own
+> machine) is the one to use without an account.
 > **`fess-llm-claude` is not published** (it is on neither maven.codelibs.org nor
 > Maven Central): the Claude settings of this repository only let you check the
 > card locally with a jar you build yourself (`LLM_PLUGIN_LOCAL_DIR`) and are not
@@ -395,7 +399,7 @@ All four of these are required for the card; a key alone is not enough:
 | Fess with the AI summary API ([fess#4072](https://github.com/codelibs/fess/pull/4072)) | `FESS_VERSION=15.10.0` has none | a Fess build that contains it: set `FESS_VERSION` (it also selects the `fess_config.properties` base, taken from `main` for a `-SNAPSHOT`) and, while no such image is published, `FESS_IMAGE` to a locally built one |
 | The helpdesk theme with the card (15.11.2, [fess-themes#121](https://github.com/codelibs/fess-themes/pull/121)) | the `15.10.x` branch has none | `FESS_THEMES_BRANCH` (for example `feat/helpdesk-ai-summary`, the branch of that pull request, until it is merged and released; and `FESS_THEMES_REPO` for a local checkout) when running `setup.sh`; remove `data/fess/themes/helpdesk` first so it is fetched again |
 | An LLM plugin jar | none installed | `bin/setup.sh` downloads `fess-llm-gemini` for a released `FESS_VERSION` (from maven.codelibs.org, checking its SHA-1); otherwise build the plugin and set `LLM_PLUGIN_LOCAL_DIR` (no 15.11 artifact is published, and `fess-llm-claude` has no release at all) |
-| An API key | none | `GEMINI_API_KEY` in `.env` (`ANTHROPIC_API_KEY` only for the local Claude check) |
+| An API key | none | `GEMINI_API_KEY` in `.env` (`ANTHROPIC_API_KEY` only for the local Claude check); none for `LLM_PROVIDER=ollama`, which needs an [Ollama server on the host](#local-model-with-ollama) instead |
 
 Until the Fess core change that decouples the summary from the chat lands,
 a 15.11 snapshot may still require `rag.chat.enabled=true`; this demo
@@ -449,10 +453,46 @@ error, and set a model your key can use (Google AI Studio lists them). A Claude 
 points the Claude plugin at another base URL, for example a proxy or a mock
 server on the host (`http://host.docker.internal:8099`).
 
+### Local model with Ollama
+
+`LLM_PROVIDER=ollama` runs the summary on a model of your own machine, with no
+API key and no data leaving it. Install [Ollama](https://ollama.com/) **on the
+host, not as a container** (a containerised Ollama has no access to the GPU of
+a Mac and is far too slow for an answer shown above the results), and pull a model:
+
+```bash
+ollama pull gemma4:12b-mlx        # Apple-silicon host only; elsewhere use a plain tag such as gemma4:e4b
+```
+
+The `-mlx` models need Ollama on an Apple-silicon Mac; on other hardware use a
+model without that suffix. Then set, in `.env`:
+
+```properties
+LLM_PROVIDER=ollama
+OLLAMA_MODEL=gemma4:12b-mlx
+# OLLAMA_API_URL=http://host.docker.internal:11434   (the default)
+# OLLAMA_TIMEOUT_MS=120000                           (the default)
+# fess-llm-ollama: downloaded for a released FESS_VERSION; for a 15.11 snapshot
+# build it and point at the directory of the jar:
+LLM_PLUGIN_LOCAL_DIR=/path/to/dir/with/fess-llm-ollama-15.11.0-SNAPSHOT.jar
+```
+
+and run `bin/setup.sh` and `docker compose up -d` as above. `fess01` reaches the
+host as `host.docker.internal` (`extra_hosts` in `compose.yaml`). On Linux,
+Ollama listens only on `127.0.0.1` by default and the container cannot reach it:
+start it with `OLLAMA_HOST=0.0.0.0` (and do not expose that port to the network).
+`OLLAMA_MODEL` empty uses the plugin default (`gemma4:e4b`). Ollama unloads a
+model after 5 minutes without a request (its `OLLAMA_KEEP_ALIVE`), so the first
+question after a pause takes a few seconds longer while the model loads;
+`OLLAMA_TIMEOUT_MS` (default 120000, the plugin's own default is 60000) is how
+long Fess waits for the model, and the theme still hides the card when no first
+token arrives in time. Check the connection with
+`curl http://localhost:11434/api/tags` on the host.
+
 ### How the settings and the key reach Fess
 
 `bin/fess-entrypoint.sh` runs when `fess01` starts. If the key of
-`LLM_PROVIDER` is set **and** a `fess-llm-<provider>-*.jar` is in the plugin
+`LLM_PROVIDER` is set (`ollama` has no key: choosing it is enough) **and** a `fess-llm-<provider>-*.jar` is in the plugin
 directory it adds these (otherwise it adds nothing, and says why in the
 container log):
 
@@ -460,8 +500,9 @@ container log):
 |---|---|---|
 | `rag.llm.name=<provider>` | `system.properties` | `-Dfess.system.rag.llm.name=<provider>` |
 | `rag.summary.enabled=true` | `fess_config.properties` | `-Dfess.config.rag.summary.enabled=true` |
-| `rag.llm.<provider>.model` (only when `GEMINI_MODEL` / `CLAUDE_MODEL` is set) | `fess_config.properties` | `-Dfess.config.rag.llm.<provider>.model=...` |
+| `rag.llm.<provider>.model` (only when `GEMINI_MODEL` / `CLAUDE_MODEL` / `OLLAMA_MODEL` is set) | `fess_config.properties` | `-Dfess.config.rag.llm.<provider>.model=...` |
 | `rag.llm.claude.api.url` (only when `CLAUDE_API_URL` is set) | `fess_config.properties` | `-Dfess.config.rag.llm.claude.api.url=...` |
+| `rag.llm.ollama.api.url` (`OLLAMA_API_URL`) and `rag.llm.ollama.timeout` (`OLLAMA_TIMEOUT_MS`), only for `LLM_PROVIDER=ollama` | `fess_config.properties` | `-Dfess.config.rag.llm.ollama.api.url=...`, `-Dfess.config.rag.llm.ollama.timeout=...` |
 | `rag.llm.<provider>.api.key` | `fess_config.properties` | the **environment variable** `FESS_CONFIG_RAG_LLM_GEMINI_API_KEY` / `FESS_CONFIG_RAG_LLM_CLAUDE_API_KEY` |
 
 The two channels are not interchangeable: a key in the wrong one is silently

@@ -51,7 +51,14 @@ services:
       - "GEMINI_MODEL=${GEMINI_MODEL:-}"
       - "CLAUDE_MODEL=${CLAUDE_MODEL:-}"
       - "CLAUDE_API_URL=${CLAUDE_API_URL:-}"
+      # LLM_PROVIDER=ollama: a local Ollama server on the Docker host (no key).
+      - "OLLAMA_MODEL=${OLLAMA_MODEL:-}"
+      - "OLLAMA_API_URL=${OLLAMA_API_URL:-http://host.docker.internal:11434}"
+      - "OLLAMA_TIMEOUT_MS=${OLLAMA_TIMEOUT_MS:-120000}"
     entrypoint: ["sh", "/fess-entrypoint.sh"]
+    # Reaches Ollama on the host (OLLAMA_API_URL); Docker Desktop defines the name itself.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost:8080/api/v2/health >/dev/null || exit 1"]
       interval: 15s

@@ -80,7 +80,8 @@ rm -f ${base_dir}/data/fess/usr/share/fess/app/WEB-INF/plugin/fess-*.jar
 
 # --- AI summary: install the plugin jar of the chosen LLM provider -----------
 # Only when the provider's API key is set (in the environment or .env), so that a
-# keyless setup stays plain search and needs no plugin. FESS_PLUGINS of the
+# keyless setup stays plain search and needs no plugin. LLM_PROVIDER=ollama needs no
+# key (a local Ollama server on the host): choosing it is the opt-in. FESS_PLUGINS of the
 # image is not used: its download step cannot be relied on for these plugins.
 # LLM_PLUGIN_LOCAL_DIR copies a locally built jar instead of downloading one
 # (the 15.11 artifacts are not published yet).
@@ -88,7 +89,8 @@ llm_provider=$(setting LLM_PROVIDER); llm_provider="${llm_provider:-gemini}"
 case "${llm_provider}" in
   gemini) llm_key=$(setting GEMINI_API_KEY) ;;
   claude) llm_key=$(setting ANTHROPIC_API_KEY) ;;
-  *) echo "ERROR: LLM_PROVIDER=${llm_provider} is not gemini or claude." >&2; exit 1 ;;
+  ollama) llm_key="none needed" ;;  # a placeholder: only "set or not" matters below
+  *) echo "ERROR: LLM_PROVIDER=${llm_provider} is not gemini, claude or ollama." >&2; exit 1 ;;
 esac
 if [ -z "${llm_key}" ]; then
   echo "No API key for LLM_PROVIDER=${llm_provider}; skipping the LLM plugin (plain search, no AI summary)."
