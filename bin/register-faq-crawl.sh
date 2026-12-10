@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Register the web crawl config for the local FAQ content service and run it.
+# Register the web crawl config for the local demo content service and run it.
 #
 # There is no precedent for this in the other docker-* repos: docker-codesearch
 # registers a *data* config (fess-ds-git) and docker-docsearch punts to the admin
@@ -12,22 +12,35 @@ set -euo pipefail
 
 usage() {
   cat <<'EOF'
-register-faq-crawl.sh — register the FAQ WebConfig (http://content/) and crawl it (via fessctl).
+register-faq-crawl.sh — register the demo WebConfig (http://content/) and crawl it (via fessctl).
 An existing WebConfig of that name is updated to the settings below.
 
 Usage:
   FESS_ACCESS_TOKEN=<token> ./bin/register-faq-crawl.sh [options]
 
 Options:
-  --depth N            Crawl depth (default: 3; index.html -> /ja|en/ -> page)
-  --max-access-count N Maximum access count (default: 100)
+  --depth N            Crawl depth (default: 4; hub index.html -> category index
+                       /<lang>/<category>/ (numbered pages index-N.html, each
+                       linking all its siblings) -> page; the hub links every
+                       index page, so 2 would reach them all and 4 leaves a margin)
+  --max-access-count N Maximum access count (default: 5000; the site has ~2,800
+                       pages plus ~35 category index pages and the hub)
   --no-crawl           Register the WebConfig only; do not start the crawler
   --no-wait            Start the crawler but do not poll for completion
   -h, --help           Show this help and exit
 
 Environment:
   VECTOR_JOB_CRON    Schedule for the Content Chunk Vector Indexer (default: "0 * * * *")
-  MAX_WAIT           Seconds to wait for each job (default: 600)
+  MAX_WAIT           Seconds to wait for each of the two jobs, the crawl and the
+                     vector job (default: 3600). Measured on 2,768 pages on a laptop
+                     with 3 crawler threads: the crawl took 12-15 minutes and the
+                     vector job about 6 minutes with either embedding model.
+                     Raise it on a slower host if the job log shows a run that is
+                     still going.
+  CRAWL_THREADS      Crawler threads of the WebConfig (default: 3)
+  CRAWL_INTERVAL_MS  Wait between two requests of a thread, in ms (default: 500;
+                     fessctl's own default of 10000 would take hours for
+                     2,800 pages)
 Environment (consumed by fessctl):
   FESS_ENDPOINT      Fess base URL (default: http://localhost:8080)
   FESS_ACCESS_TOKEN  Admin-api access token (required)
@@ -39,8 +52,8 @@ EOF
 die() { echo "Error: $*" >&2; exit 1; }
 
 # --- parse arguments ---
-depth=3
-max_access_count=100
+depth=4
+max_access_count=5000
 crawl=1
 wait_for_crawl=1
 while [ $# -gt 0 ]; do
@@ -78,15 +91,21 @@ for s in d.get("response", {}).get("settings", []):
         break
 ' "$name" || true)
 
-# The hub page (index.html) is the crawl entry point: follow its links but do
-# not index it. It lists every FAQ title, so as a document it matches almost
-# any question, pushes real answers down and has no category label.
+# The hub page (index.html) and the category index pages (/<lang>/<category>/,
+# its index.html, and the numbered index-N.html pages of a long category) are
+# the crawl route: follow their links but do not index them. They list page
+# titles, so as documents they would match almost any question, push real
+# answers down and have no category label. The pattern is matched against the
+# whole URL, so the pages themselves (http://content/ja/waste/bulky-waste.html,
+# http://content/ja/childcare/nursery-n6-004.html) are not excluded.
 webconfig_args=(
   --url "$target_url"
   --included-url "http://content/.*"
-  --excluded-doc-url "http://content/(index\.html)?"
+  --excluded-doc-url "http://content/(.*/)?(index(-[0-9]+)?\.html)?"
   --depth "$depth"
   --max-access-count "$max_access_count"
+  --num-of-thread "${CRAWL_THREADS:-3}"
+  --interval-time "${CRAWL_INTERVAL_MS:-500}"
   --permission "{role}guest"
 )
 
@@ -152,7 +171,7 @@ for log in d.get("response", {}).get("logs", []):
 # --- wait_job <job name> <id of the run before the start>: poll the job log until
 #     a NEWER run of that job has finished; fails unless it finished ok ---
 wait_job() {
-  local job_name="$1" before="$2" max_wait="${MAX_WAIT:-600}" elapsed=0 interval=5 run id status
+  local job_name="$1" before="$2" max_wait="${MAX_WAIT:-3600}" elapsed=0 interval=5 run id status
   while [ "$elapsed" -lt "$max_wait" ]; do
     run=$(latest_run "$job_name")
     id="${run%% *}"; status="${run#* }"
