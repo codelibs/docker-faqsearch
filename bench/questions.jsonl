@@ -1,0 +1,57 @@
+{"id":"ja-k01","q":"粗大ごみ","lang":"ja","type":"keyword","expect":["ja/waste/bulky-waste","ja/waste/bulky-waste-fees"],"alt":["en/waste/bulky-waste"]}
+{"id":"ja-k02","q":"住民票","lang":"ja","type":"keyword","expect":["ja/resident/resident-record","ja/resident/resident-record-proxy","ja/resident/convenience-certificate"],"alt":["en/resident/resident-record"]}
+{"id":"ja-k03","q":"転入届","lang":"ja","type":"keyword","expect":["ja/lifeevent/moving-in"],"alt":["en/resident/moving-in"]}
+{"id":"ja-k04","q":"国民健康保険 加入","lang":"ja","type":"keyword","expect":["ja/insurance/nhi-enrollment"],"alt":["en/insurance/national-health-insurance"]}
+{"id":"ja-k05","q":"マイナンバーカード 紛失","lang":"ja","type":"keyword","expect":["ja/resident/mynumber-reissue"]}
+{"id":"ja-k06","q":"保育料","lang":"ja","type":"keyword","expect":["ja/childcare/daycare-fees"]}
+{"id":"ja-k07","q":"介護保険料","lang":"ja","type":"keyword","expect":["ja/elderly/long-term-care-premium"]}
+{"id":"ja-k08","q":"印鑑登録","lang":"ja","type":"keyword","expect":["ja/resident/seal-registration"],"alt":["en/resident/seal-registration"]}
+{"id":"ja-k09","q":"水道 使用開始","lang":"ja","type":"keyword","expect":["ja/town/water-start-stop"],"alt":["en/town/water-service"]}
+{"id":"ja-s01","q":"粗大ごみの出し方","lang":"ja","type":"sentence","expect":["ja/waste/bulky-waste"],"alt":["en/waste/bulky-waste"]}
+{"id":"ja-s02","q":"児童手当の申請","lang":"ja","type":"sentence","expect":["ja/childcare/child-allowance"],"alt":["en/childcare/child-allowance"]}
+{"id":"ja-s03","q":"高額療養費の申請","lang":"ja","type":"sentence","expect":["ja/insurance/high-cost-medical","ja/insurance/limit-certificate"]}
+{"id":"ja-s04","q":"大きな家具を捨てたい","lang":"ja","type":"sentence","expect":["ja/waste/bulky-waste"],"alt":["en/waste/bulky-waste"]}
+{"id":"ja-s05","q":"ソファを処分したいのですがどうすればいいですか","lang":"ja","type":"sentence","expect":["ja/waste/bulky-waste"],"alt":["en/waste/bulky-waste"]}
+{"id":"ja-s06","q":"引っ越しで出る大量のごみはどうしたらいいですか","lang":"ja","type":"sentence","expect":["ja/waste/moving-garbage","ja/waste/direct-delivery"],"alt":["en/waste/moving-out-garbage"]}
+{"id":"ja-s07","q":"エアコンを捨てたい","lang":"ja","type":"sentence","expect":["ja/waste/home-appliance-recycling"],"alt":["en/waste/home-appliances"]}
+{"id":"ja-s08","q":"ごみの収集日を知りたい","lang":"ja","type":"sentence","expect":["ja/waste/collection-days"],"alt":["en/waste/collection-days"]}
+{"id":"ja-s09","q":"ごみが回収されていなかったらどうすればいいですか","lang":"ja","type":"sentence","expect":["ja/waste/missed-collection"]}
+{"id":"ja-s10","q":"家族が亡くなったときの市役所の手続きを教えてください","lang":"ja","type":"sentence","expect":["ja/lifeevent/bereavement-checklist","ja/lifeevent/bereavement-procedures"]}
+{"id":"ja-s11","q":"引っ越してきたので住所変更の届出をしたいです","lang":"ja","type":"sentence","expect":["ja/lifeevent/moving-in"],"alt":["en/resident/moving-in"]}
+{"id":"ja-s12","q":"子どもが生まれたらどんな手続きが必要ですか","lang":"ja","type":"sentence","expect":["ja/lifeevent/birth-registration"],"alt":["en/childcare/birth-registration"]}
+{"id":"ja-s13","q":"保育園に入るにはどうしたらいいですか","lang":"ja","type":"sentence","expect":["ja/childcare/daycare-application","ja/childcare/daycare-selection"],"alt":["en/childcare/daycare-application"]}
+{"id":"ja-s14","q":"児童手当はいつまでに申請すればいいですか","lang":"ja","type":"sentence","expect":["ja/childcare/child-allowance"],"alt":["en/childcare/child-allowance"]}
+{"id":"ja-s15","q":"仕事を辞めたあと健康保険はどうなりますか","lang":"ja","type":"sentence","expect":["ja/insurance/nhi-unemployed","ja/insurance/nhi-enrollment"],"alt":["en/insurance/national-health-insurance"]}
+{"id":"ja-s16","q":"病院で高額な医療費を払ったときに戻ってくる制度はありますか","lang":"ja","type":"sentence","expect":["ja/insurance/high-cost-medical"]}
+{"id":"ja-s17","q":"夜中に子どもが急に熱を出したらどこに連絡すればいいですか","lang":"ja","type":"sentence","expect":["ja/health/emergency-consultation","ja/health/emergency-clinic"],"alt":["en/health/clinics-and-emergency"]}
+{"id":"ja-s18","q":"コンビニで住民票を取れますか","lang":"ja","type":"sentence","expect":["ja/resident/convenience-certificate"]}
+{"id":"ja-s19","q":"マイナンバーカードをなくしてしまいました","lang":"ja","type":"sentence","expect":["ja/resident/mynumber-reissue"]}
+{"id":"ja-s20","q":"市役所は何時まで開いていますか","lang":"ja","type":"sentence","expect":["ja/resident/office-hours"],"alt":["en/resident/office-hours"]}
+{"id":"ja-s21","q":"日曜日に市役所で手続きできますか","lang":"ja","type":"sentence","expect":["ja/resident/office-hours"],"alt":["en/resident/office-hours"]}
+{"id":"ja-s22","q":"介護保険の申請はどこでするのですか","lang":"ja","type":"sentence","expect":["ja/elderly/long-term-care-apply"]}
+{"id":"ja-s23","q":"結婚したときに必要な手続きは何ですか","lang":"ja","type":"sentence","expect":["ja/lifeevent/marriage-registration","ja/lifeevent/name-change"],"alt":["en/lifeevent/marriage-registration"]}
+{"id":"ja-s24","q":"家賃が払えなくて困っています","lang":"ja","type":"sentence","expect":["ja/welfare/housing-security-benefit","ja/welfare/livelihood-consultation","ja/welfare/emergency-loan"]}
+{"id":"ja-s25","q":"台風のときはどこに避難すればいいですか","lang":"ja","type":"sentence","expect":["ja/safety/shelter-list","ja/safety/evacuation-levels"],"alt":["en/safety/evacuation-shelters"]}
+{"id":"ja-s26","q":"認知症の家族のことで相談したい","lang":"ja","type":"sentence","expect":["ja/elderly/dementia-support","ja/elderly/comprehensive-center"]}
+{"id":"en-k01","q":"child allowance","lang":"en","type":"keyword","expect":["en/childcare/child-allowance","ja/childcare/child-allowance"]}
+{"id":"en-k02","q":"bulky waste","lang":"en","type":"keyword","expect":["en/waste/bulky-waste","ja/waste/bulky-waste"]}
+{"id":"en-k03","q":"resident tax","lang":"en","type":"keyword","expect":["en/tax/resident-tax","ja/tax/resident-tax-overview"]}
+{"id":"en-s01","q":"how do I register my address when I move in","lang":"en","type":"sentence","expect":["en/resident/moving-in","ja/lifeevent/moving-in"]}
+{"id":"en-s02","q":"how do I throw away a sofa","lang":"en","type":"sentence","expect":["en/waste/bulky-waste","ja/waste/bulky-waste"]}
+{"id":"en-s03","q":"when is the garbage collected in my area","lang":"en","type":"sentence","expect":["en/waste/collection-days","ja/waste/collection-days"]}
+{"id":"en-s04","q":"how do I get a copy of my address record","lang":"en","type":"sentence","expect":["en/resident/resident-record","ja/resident/resident-record"]}
+{"id":"en-s05","q":"I want to apply for a My Number Card","lang":"en","type":"sentence","expect":["en/resident/my-number-card","ja/resident/mynumber-apply"]}
+{"id":"en-s06","q":"what should I do when there is an earthquake","lang":"en","type":"sentence","expect":["en/safety/earthquake"]}
+{"id":"en-s07","q":"how much does the city bus cost","lang":"en","type":"sentence","expect":["en/town/public-transport","ja/town/bus-subway-fares"]}
+{"id":"en-s08","q":"how do I enroll my child in a public school","lang":"en","type":"sentence","expect":["en/education/school-enrollment","ja/education/elementary-enrollment"]}
+{"id":"en-s09","q":"my child is sick on Sunday night, where can I go","lang":"en","type":"sentence","expect":["en/health/clinics-and-emergency","ja/health/emergency-clinic","ja/health/emergency-consultation"]}
+{"id":"en-s10","q":"how do I join national health insurance","lang":"en","type":"sentence","expect":["en/insurance/national-health-insurance","ja/insurance/nhi-enrollment"]}
+{"id":"en-s11","q":"where is the nearest ward office","lang":"en","type":"sentence","expect":["en/resident/ward-offices","ja/resident/ward-offices"]}
+{"id":"en-s12","q":"where can I learn Japanese","lang":"en","type":"sentence","expect":["en/education/japanese-classes"]}
+{"id":"oos-01","q":"運転免許証の更新はどこでできますか","lang":"ja","type":"oos","expect":[]}
+{"id":"oos-02","q":"パスポートの申請方法を教えてください","lang":"ja","type":"oos","expect":[]}
+{"id":"oos-03","q":"所得税の確定申告のやり方","lang":"ja","type":"oos","expect":[]}
+{"id":"oos-04","q":"隣の市のごみ収集日を知りたい","lang":"ja","type":"oos","expect":[]}
+{"id":"oos-05","q":"明日の天気を教えてください","lang":"ja","type":"oos","expect":[]}
+{"id":"oos-06","q":"how do I renew my driver's license","lang":"en","type":"oos","expect":[]}
+{"id":"oos-07","q":"what is a good recipe for curry","lang":"en","type":"oos","expect":[]}

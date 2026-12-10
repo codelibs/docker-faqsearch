@@ -32,3 +32,6 @@
 
 # ===== OpenSearch: runtime data & dictionary (bind-mounted) =====
 /data/opensearch/
+
+# ===== Python bytecode =====
+__pycache__/

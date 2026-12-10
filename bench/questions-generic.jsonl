@@ -1,0 +1,43 @@
+{"id":"g-ja01","q":"ごみの収集日は","lang":"ja","type":"sentence","expect":["ja/waste/collection-days"]}
+{"id":"g-ja02","q":"ごみ収集日 何曜日","lang":"ja","type":"keyword","expect":["ja/waste/collection-days"]}
+{"id":"g-ja03","q":"燃やせるごみは何曜日に出せますか","lang":"ja","type":"sentence","expect":["ja/waste/collection-days","ja/waste/burnable-garbage"]}
+{"id":"g-ja04","q":"粗大ごみの料金","lang":"ja","type":"keyword","expect":["ja/waste/bulky-waste-fees","ja/waste/bulky-waste"]}
+{"id":"g-ja05","q":"ごみの分け方を教えてください","lang":"ja","type":"sentence","expect":["ja/waste/how-to-sort-garbage"]}
+{"id":"g-ja06","q":"ごみ袋はどこで売っていますか","lang":"ja","type":"sentence","expect":["ja/waste/bag-sales-shops","ja/waste/designated-bags"]}
+{"id":"g-ja07","q":"保育所の延長保育","lang":"ja","type":"keyword","expect":["ja/childcare/daycare-extended"]}
+{"id":"g-ja08","q":"保育所の申し込み","lang":"ja","type":"keyword","expect":["ja/childcare/daycare-application"]}
+{"id":"g-ja09","q":"保育料はいくらですか","lang":"ja","type":"sentence","expect":["ja/childcare/daycare-fees"]}
+{"id":"g-ja10","q":"学童保育の利用時間と申し込み","lang":"ja","type":"sentence","expect":["ja/childcare/after-school-club"]}
+{"id":"g-ja11","q":"病児保育を利用したい","lang":"ja","type":"sentence","expect":["ja/childcare/sick-child-care"]}
+{"id":"g-ja12","q":"保育所と認定こども園の違い","lang":"ja","type":"keyword","expect":["ja/childcare/daycare-types"]}
+{"id":"g-ja13","q":"避難所はどこ","lang":"ja","type":"keyword","expect":["ja/safety/shelter-list"]}
+{"id":"g-ja14","q":"ハザードマップ","lang":"ja","type":"keyword","expect":["ja/safety/hazard-map"]}
+{"id":"g-ja15","q":"避難所での過ごし方と持ち物","lang":"ja","type":"sentence","expect":["ja/safety/shelter-how-to"]}
+{"id":"g-ja16","q":"洪水のときはどこへ避難すればいいですか","lang":"ja","type":"sentence","expect":["ja/safety/evacuation-levels","ja/safety/hazard-map","ja/safety/shelter-list"]}
+{"id":"g-ja17","q":"福祉避難所とは","lang":"ja","type":"keyword","expect":["ja/safety/welfare-shelter"]}
+{"id":"g-ja18","q":"小学校の学区","lang":"ja","type":"keyword","expect":["ja/education/school-districts"]}
+{"id":"g-ja19","q":"子どもの小学校入学の手続きを知りたい","lang":"ja","type":"sentence","expect":["ja/education/elementary-enrollment"]}
+{"id":"g-ja20","q":"中学校の通学区域を調べたい","lang":"ja","type":"sentence","expect":["ja/education/school-districts"]}
+{"id":"g-ja21","q":"学校給食の費用","lang":"ja","type":"keyword","expect":["ja/education/school-lunch-fees"]}
+{"id":"g-ja22","q":"休日診療","lang":"ja","type":"keyword","expect":["ja/health/emergency-clinic"]}
+{"id":"g-ja23","q":"日曜日に診てもらえる病院はありますか","lang":"ja","type":"sentence","expect":["ja/health/emergency-clinic"]}
+{"id":"g-ja24","q":"がん検診の種類と料金","lang":"ja","type":"sentence","expect":["ja/health/cancer-screening-list"]}
+{"id":"g-ja25","q":"子どもの予防接種","lang":"ja","type":"keyword","expect":["ja/health/vaccination-infant"]}
+{"id":"g-ja26","q":"地域包括支援センター","lang":"ja","type":"keyword","expect":["ja/elderly/comprehensive-center"]}
+{"id":"g-ja27","q":"介護の相談はどこにすればいいですか","lang":"ja","type":"sentence","expect":["ja/elderly/comprehensive-center","ja/elderly/long-term-care-apply"]}
+{"id":"g-ja28","q":"いきいきサロンに参加したい","lang":"ja","type":"sentence","expect":["ja/elderly/prevention-class"]}
+{"id":"g-ja29","q":"図書館の開館時間","lang":"ja","type":"keyword","expect":["ja/facility/library-hours"]}
+{"id":"g-ja30","q":"図書館の利用カードを作りたい","lang":"ja","type":"sentence","expect":["ja/facility/library-card"]}
+{"id":"g-ja31","q":"公園の使い方","lang":"ja","type":"keyword","expect":["ja/town/park-use"]}
+{"id":"g-ja32","q":"公共施設の予約方法","lang":"ja","type":"sentence","expect":["ja/facility/facility-reservation"]}
+{"id":"g-ja33","q":"区民センターの貸室を借りたい","lang":"ja","type":"sentence","expect":["ja/facility/community-room"]}
+{"id":"g-ja34","q":"市営プールの利用","lang":"ja","type":"keyword","expect":["ja/facility/swimming-pool"]}
+{"id":"g-ja35","q":"バスの乗り方と運賃","lang":"ja","type":"sentence","expect":["ja/town/bus-subway-fares","ja/town/community-bus"]}
+{"id":"g-ja36","q":"市営住宅の申込","lang":"ja","type":"keyword","expect":["ja/town/public-housing"]}
+{"id":"g-ja37","q":"駐輪場の利用","lang":"ja","type":"keyword","expect":["ja/town/bicycle-parking"]}
+{"id":"g-ja38","q":"水道料金","lang":"ja","type":"keyword","expect":["ja/town/water-rates","ja/town/water-payment"]}
+{"id":"g-en39","q":"when is the garbage collected","lang":"en","type":"sentence","expect":["en/waste/collection-days"]}
+{"id":"g-en40","q":"where are the evacuation shelters","lang":"en","type":"sentence","expect":["en/safety/evacuation-shelters"]}
+{"id":"g-en41","q":"how do I apply for daycare","lang":"en","type":"sentence","expect":["en/childcare/daycare-application"]}
+{"id":"g-en42","q":"library opening hours","lang":"en","type":"keyword","expect":["en/facility/library"]}
+{"id":"g-en43","q":"public housing application","lang":"en","type":"keyword","expect":["en/town/municipal-housing"]}
