@@ -427,6 +427,21 @@ GEMINI_API_KEY=<your key>
 LLM_PLUGIN_LOCAL_DIR=/path/to/dir/with/fess-llm-gemini-15.11.0-SNAPSHOT.jar
 ```
 
+Without an API key (an organisation policy may forbid them), Gemini can use
+Application Default Credentials against Vertex AI, if your `fess-llm-gemini` build
+supports it: run `gcloud auth application-default login` on the host and replace
+`GEMINI_API_KEY` with
+
+```properties
+GEMINI_AUTH=adc
+GEMINI_VERTEX_PROJECT=<project with Vertex AI enabled>
+GEMINI_VERTEX_LOCATION=global
+GOOGLE_ADC_FILE=<home>/.config/gcloud/application_default_credentials.json
+```
+
+The credentials file is mounted read-only into the Fess container; no key is
+passed.
+
 For the local Claude check only: `LLM_PROVIDER=claude`, `ANTHROPIC_API_KEY=<your key>`
 and a directory with your own build of `fess-llm-claude-<version>.jar` in
 `LLM_PLUGIN_LOCAL_DIR`. Then fetch the theme and the plugin and start:

@@ -23,6 +23,12 @@
 #   rag.summary.enabled=true  fess_config.properties channel -> -Dfess.config.*
 #   rag.llm.<provider>.model  fess_config.properties channel -> -Dfess.config.*
 #                             (only when GEMINI_MODEL / CLAUDE_MODEL / OLLAMA_MODEL is set)
+#   GEMINI_AUTH=adc          with LLM_PROVIDER=gemini: no key; the plugin authenticates with
+#                             Application Default Credentials against Vertex AI:
+#                             rag.llm.gemini.auth.type=adc, .vertex.project (GEMINI_VERTEX_PROJECT),
+#                             .vertex.location (GEMINI_VERTEX_LOCATION, default global) and
+#                             .adc.credentials.file=/run/secrets/google-adc.json (compose.yaml
+#                             mounts GOOGLE_ADC_FILE there)
 #   rag.llm.claude.api.url    fess_config.properties channel -> -Dfess.config.*
 #                             (only when CLAUDE_API_URL is set, e.g. a mock server or
 #                             a proxy of the Anthropic API; empty = api.anthropic.com)
@@ -68,6 +74,8 @@ case "${provider}" in
   ollama) llm_key=""; llm_model="${OLLAMA_MODEL:-}"; key_var=""; needs_key=0 ;;
   *)      llm_key=""; llm_model=""; key_var="" ;;
 esac
+gemini_adc=0
+if [ "${provider}" = "gemini" ] && [ "${GEMINI_AUTH:-}" = "adc" ]; then gemini_adc=1; needs_key=0; key_var=""; fi
 # The raw variables are consumed here, so that no child process inherits them.
 unset GEMINI_API_KEY ANTHROPIC_API_KEY
 
@@ -87,6 +95,14 @@ else
   if [ -n "${llm_model}" ]; then
     opts="${opts} -Dfess.config.rag.llm.${provider}.model=${llm_model}"
   fi
+  if [ "${gemini_adc}" = "1" ]; then
+    opts="${opts} -Dfess.config.rag.llm.gemini.auth.type=adc"
+    opts="${opts} -Dfess.config.rag.llm.gemini.adc.credentials.file=${GEMINI_ADC_CONTAINER_FILE:-/run/secrets/google-adc.json}"
+    opts="${opts} -Dfess.config.rag.llm.gemini.vertex.location=${GEMINI_VERTEX_LOCATION:-global}"
+    if [ -n "${GEMINI_VERTEX_PROJECT:-}" ]; then
+      opts="${opts} -Dfess.config.rag.llm.gemini.vertex.project=${GEMINI_VERTEX_PROJECT}"
+    fi
+  fi
   if [ "${provider}" = "claude" ] && [ -n "${CLAUDE_API_URL:-}" ]; then
     opts="${opts} -Dfess.config.rag.llm.claude.api.url=${CLAUDE_API_URL}"
   fi
@@ -95,7 +111,7 @@ else
     opts="${opts} -Dfess.config.rag.llm.ollama.timeout=${OLLAMA_TIMEOUT_MS:-120000}"
   fi
   export FESS_JAVA_OPTS="${FESS_JAVA_OPTS:-} ${opts}"
-  echo "[fess-entrypoint] AI summary enabled (provider=${provider}, model=${llm_model:-plugin default}); key passed as ${llm_key_var:-<none, not needed>}."
+  echo "[fess-entrypoint] AI summary enabled (provider=${provider}, model=${llm_model:-plugin default}, auth=$([ "${gemini_adc}" = "1" ] && echo adc || echo key)); key passed as ${llm_key_var:-<none, not needed>}."
 fi
 unset llm_key
 

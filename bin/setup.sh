@@ -87,7 +87,9 @@ rm -f ${base_dir}/data/fess/usr/share/fess/app/WEB-INF/plugin/fess-*.jar
 # (the 15.11 artifacts are not published yet).
 llm_provider=$(setting LLM_PROVIDER); llm_provider="${llm_provider:-gemini}"
 case "${llm_provider}" in
-  gemini) llm_key=$(setting GEMINI_API_KEY) ;;
+  gemini) llm_key=$(setting GEMINI_API_KEY)
+          # GEMINI_AUTH=adc: Application Default Credentials against Vertex AI, no key.
+          if [ "$(setting GEMINI_AUTH)" = "adc" ]; then llm_key="adc"; fi ;;
   claude) llm_key=$(setting ANTHROPIC_API_KEY) ;;
   ollama) llm_key="none needed" ;;  # a placeholder: only "set or not" matters below
   *) echo "ERROR: LLM_PROVIDER=${llm_provider} is not gemini, claude or ollama." >&2; exit 1 ;;

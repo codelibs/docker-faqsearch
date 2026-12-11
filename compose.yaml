@@ -49,6 +49,11 @@ services:
       - "GEMINI_API_KEY=${GEMINI_API_KEY:-}"
       - "ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}"
       - "GEMINI_MODEL=${GEMINI_MODEL:-}"
+      # LLM_PROVIDER=gemini with GEMINI_AUTH=adc: Application Default Credentials
+      # against Vertex AI instead of an API key (see .env.example).
+      - "GEMINI_AUTH=${GEMINI_AUTH:-}"
+      - "GEMINI_VERTEX_PROJECT=${GEMINI_VERTEX_PROJECT:-}"
+      - "GEMINI_VERTEX_LOCATION=${GEMINI_VERTEX_LOCATION:-}"
       - "CLAUDE_MODEL=${CLAUDE_MODEL:-}"
       - "CLAUDE_API_URL=${CLAUDE_API_URL:-}"
       # LLM_PROVIDER=ollama: a local Ollama server on the Docker host (no key).
@@ -69,6 +74,8 @@ services:
       - faqsearch_net
     volumes:
       - ./bin/fess-entrypoint.sh:/fess-entrypoint.sh:ro
+      # The credentials file of GEMINI_AUTH=adc (read-only). /dev/null when unused.
+      - ${GOOGLE_ADC_FILE:-/dev/null}:/run/secrets/google-adc.json:ro
       - ./data/semantic:/semantic:ro
       - ./data/fess/home/fess:/home/fess
       - ./data/fess/opt/fess:/opt/fess
