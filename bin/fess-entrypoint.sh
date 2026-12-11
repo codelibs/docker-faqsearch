@@ -111,7 +111,7 @@ else
     opts="${opts} -Dfess.config.rag.llm.ollama.timeout=${OLLAMA_TIMEOUT_MS:-120000}"
   fi
   export FESS_JAVA_OPTS="${FESS_JAVA_OPTS:-} ${opts}"
-  echo "[fess-entrypoint] AI summary enabled (provider=${provider}, model=${llm_model:-plugin default}, auth=$([ "${gemini_adc}" = "1" ] && echo adc || echo key)); key passed as ${llm_key_var:-<none, not needed>}."
+  echo "[fess-entrypoint] AI summary enabled (provider=${provider}, model=${llm_model:-plugin default}$([ "${provider}" = "gemini" ] && printf ', auth=%s' "$([ "${gemini_adc}" = "1" ] && echo adc || echo key)")); key passed as ${llm_key_var:-<none, not needed>}."
 fi
 unset llm_key
 

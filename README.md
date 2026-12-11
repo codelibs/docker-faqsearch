@@ -36,9 +36,9 @@ the search itself stays self-contained.
 With an LLM API key (or a local model through Ollama), an **AI summary** card can
 appear above the results: a
 short answer with `[n]` citations to the top results of the same search. It
-needs a Fess build and a theme that are **not released yet**, so it is off by
-default: see [AI summary](#ai-summary-opt-in). Without a key the demo is plain
-(hybrid) search and nothing else changes.
+needs a Fess build and a theme that are **not released yet** (Fess 15.11), so on
+the default pins it is not there: see [AI summary](#ai-summary-opt-in). Without
+it the demo is plain (hybrid) search and nothing else changes.
 
 ## Architecture / Theme Model
 
@@ -114,10 +114,10 @@ default: see [AI summary](#ai-summary-opt-in). Without a key the demo is plain
   chunks and stores their vectors (Content Chunk Vector Indexer job); and
   `rank.fusion.engine.enabled=true` makes each search one OpenSearch `hybrid`
   query.
-- **AI summary** (opt-in; needs Fess 15.11, which is not released yet, and the 15.11 theme): `bin/setup.sh` installs the plugin
-  jar of the chosen LLM provider, and `bin/fess-entrypoint.sh` switches the
-  feature on at container start when the provider's API key is set (for
-  `LLM_PROVIDER=ollama`, which needs no key, when it is chosen). See
+- **AI summary** (needs Fess 15.11, which is not released yet, and the 15.11 theme): `bin/setup.sh` installs the plugin
+  jar of the chosen LLM provider (default `ollama`), and `bin/fess-entrypoint.sh` switches the
+  feature on at container start when that plugin jar is in place (and, for
+  `gemini` and `claude`, the provider's API key is set). See
   [AI summary](#ai-summary-opt-in).
 - **Management CLI (`fessctl`)**: The WebConfig and the demo seed data
   (labels, related content, related queries, search-log/suggest seeding) are
@@ -395,30 +395,35 @@ What the card does:
   tomorrow"), or the provider fails or is rate-limited, the card is simply not
   shown. The same question is served from a cache for an hour, and after a
   provider error (rate limit, outage, bad key) the LLM is skipped for 60 seconds.
-  These behaviours were observed on this stack with a mock Anthropic server
-  (not a real provider): the card, the cache, the rate limit, the 60-second
-  skip after a provider error and the hidden card on `NO_ANSWER`, an error or
-  no first token within 30 seconds. The answer quality with a hosted model has
-  **not** been checked; for a local model see
+  These behaviours were first observed on this stack with a mock Anthropic
+  server (the card, the cache, the rate limit, the 60-second skip after a
+  provider error and the hidden card on `NO_ANSWER`, an error or no first token
+  within 30 seconds). 40 questions (30 in the scope of the site, 7 outside it, 3
+  edge cases) were then run against hosted models: `gemini-3.5-flash-lite` and
+  `claude-haiku-5-5` answered with a first token after about 0.6 to 1.8 s, cited
+  only results that exist (no invalid citation), answered in the language of the
+  question and gave no answer for all 7 out-of-scope questions; a few
+  answerable questions that depend on the district got no answer from Gemini.
+  A free Gemini key (15 requests per minute) hits `429` under a run like this,
+  and `gemma-4-31b-it` through that key needed 5 to 136 s for a first token, far
+  more than the 30 s of the theme. For a local model see
   [Local model with Ollama](#local-model-with-ollama).
 
 ### What you need
 
-All four of these are required for the card; a key alone is not enough:
+All of these are required for the card; a key alone is not enough:
 
 | Need | With the default pins | How |
 |---|---|---|
 | Fess with the AI summary API ([fess#4072](https://github.com/codelibs/fess/pull/4072)) | `FESS_VERSION=15.10.0` has none | a Fess build that contains it (merged into `main`, in no release yet): set `FESS_VERSION` (it also selects the `fess_config.properties` base, taken from `main` for a `-SNAPSHOT`) and, until an image with it is published, `FESS_IMAGE` to a locally built one |
-| The helpdesk theme of the 15.11 line (15.11.6, with the card and the new layout; [#121](https://github.com/codelibs/fess-themes/pull/121), [#122](https://github.com/codelibs/fess-themes/pull/122)) | the `15.10.x` branch has none | `FESS_THEMES_BRANCH=main` (and `FESS_THEMES_REPO` for a local checkout) when running `setup.sh`; remove `data/fess/themes/helpdesk` first so it is fetched again |
-| An LLM plugin jar | none installed | `bin/setup.sh` downloads `fess-llm-gemini` for a released `FESS_VERSION` (from maven.codelibs.org, checking its SHA-1); otherwise build the plugin and set `LLM_PLUGIN_LOCAL_DIR` (no 15.11 artifact is published, and `fess-llm-claude` has no release at all) |
-| An API key | none | `GEMINI_API_KEY` in `.env` (`ANTHROPIC_API_KEY` only for the local Claude check); none for `LLM_PROVIDER=ollama`, which needs an [Ollama server on the host](#local-model-with-ollama) instead |
+| The helpdesk theme of the 15.11 line (15.11.7, with the card and the new layout; [#121](https://github.com/codelibs/fess-themes/pull/121), [#122](https://github.com/codelibs/fess-themes/pull/122), [#124](https://github.com/codelibs/fess-themes/pull/124)) | the `15.10.x` branch has none | `FESS_THEMES_BRANCH=main` (and `FESS_THEMES_REPO` for a local checkout) when running `setup.sh`; remove `data/fess/themes/helpdesk` first so it is fetched again |
+| An LLM plugin jar | none installed | `bin/setup.sh` downloads `fess-llm-<provider>` (default `ollama`) for a released `FESS_VERSION` (from maven.codelibs.org, checking its SHA-1); otherwise build the plugin and set `LLM_PLUGIN_LOCAL_DIR` (no 15.11 artifact is published, and `fess-llm-claude` has no release at all). Without the jar, the default provider only warns and the demo stays plain search |
+| An API key | none | none for the default `LLM_PROVIDER=ollama`, which needs an [Ollama server on the host](#local-model-with-ollama) instead; `GEMINI_API_KEY` in `.env` for `gemini` (`ANTHROPIC_API_KEY` only for the local Claude check) |
 
-Until the Fess core change that decouples the summary from the chat lands,
-a 15.11 snapshot may still require `rag.chat.enabled=true`; this demo
-deliberately does **not** set it (the card then stays hidden). If your snapshot
-is older than that change, add `-Dfess.config.rag.chat.enabled=true` to
-`FESS_JAVA_OPTS` in `compose.yaml` yourself — that also turns on the `/chat`
-screen.
+The summary does not need `rag.chat.enabled` (the `snapshot` image serves it
+with the chat off); this demo leaves it off, so there is no `/chat` screen. If
+your snapshot is older than the change that decoupled them, add
+`-Dfess.config.rag.chat.enabled=true` to `FESS_JAVA_OPTS` in `compose.yaml`.
 
 ### Enable it
 

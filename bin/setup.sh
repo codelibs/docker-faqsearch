@@ -94,9 +94,8 @@ case "${llm_provider}" in
   ollama) llm_key="none needed" ;;  # a placeholder: only "set or not" matters below
   *) echo "ERROR: LLM_PROVIDER=${llm_provider} is not gemini, claude or ollama." >&2; exit 1 ;;
 esac
-if [ -z "${llm_key}" ]; then
-  echo "No API key for LLM_PROVIDER=${llm_provider}; skipping the LLM plugin (plain search, no AI summary)."
-else
+# Installs the plugin jar of ${llm_provider}; returns 1 (after saying why) when it cannot.
+install_llm_plugin() {
   plugin_dir=${base_dir}/data/fess/usr/share/fess/app/WEB-INF/plugin
   artifact="fess-llm-${llm_provider}"
   fess_version=$(setting FESS_VERSION); fess_version="${fess_version:-15.10.0}"
@@ -109,19 +108,19 @@ else
     done
     if [ "${#jars[@]}" -ne 1 ]; then
       echo "ERROR: LLM_PLUGIN_LOCAL_DIR=${local_dir} must hold exactly one ${artifact}-<version>.jar (found ${#jars[@]})." >&2
-      exit 1
+      return 1
     fi
     jar_version=$(basename "${jars[0]}" .jar); jar_version="${jar_version#"${artifact}"-}"
     if [ "$(echo "${jar_version}" | cut -d. -f1,2)" != "$(echo "${fess_version}" | cut -d. -f1,2)" ]; then
       echo "WARNING: ${jars[0]} is version ${jar_version}, but FESS_VERSION is ${fess_version}; build a plugin against the Fess minor version it is installed into." >&2
     fi
     echo "Installing ${artifact} from ${jars[0]}..."
-    cp "${jars[0]}" "${plugin_dir}/" || { echo "ERROR: could not copy ${jars[0]}." >&2; exit 1; }
+    cp "${jars[0]}" "${plugin_dir}/" || { echo "ERROR: could not copy ${jars[0]}." >&2; return 1; }
   else
     if ! echo "${fess_version}" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
       echo "ERROR: FESS_VERSION=${fess_version} is not a released version, so ${artifact} cannot be downloaded." >&2
       echo "       Build the plugin and set LLM_PLUGIN_LOCAL_DIR to the directory of its jar." >&2
-      exit 1
+      return 1
     fi
     jar_name="${artifact}-${fess_version}.jar"
     tmp_jar=$(mktemp)
@@ -144,11 +143,23 @@ else
       rm -f "${tmp_jar}"
       echo "ERROR: ${jar_name} could not be downloaded from maven.codelibs.org or Maven Central." >&2
       echo "       It may not be published for this version. Build it and set LLM_PLUGIN_LOCAL_DIR to the directory of its jar." >&2
-      exit 1
+      return 1
     fi
     mv "${tmp_jar}" "${plugin_dir}/${jar_name}"
     chmod 644 "${plugin_dir}/${jar_name}"
     echo "Installed ${jar_name}."
+  fi
+}
+if [ -z "${llm_key}" ]; then
+  echo "No API key for LLM_PROVIDER=${llm_provider}; skipping the LLM plugin (plain search, no AI summary)."
+else
+  if ! ( install_llm_plugin ); then
+    # An explicit LLM_PROVIDER that cannot be installed is an error. The default
+    # (ollama) must not stop a setup that never asked for the AI summary: plain search.
+    if [ -n "$(setting LLM_PROVIDER)" ]; then
+      exit 1
+    fi
+    echo "WARNING: the default LLM_PROVIDER=${llm_provider} could not be installed; continuing without the AI summary (plain search)." >&2
   fi
 fi
 
