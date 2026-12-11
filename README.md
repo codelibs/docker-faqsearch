@@ -372,9 +372,9 @@ below. It is an **Experimental** Fess feature (`POST /api/v2/search/summary`).
 > ([#121](https://github.com/codelibs/fess-themes/pull/121) and
 > [#122](https://github.com/codelibs/fess-themes/pull/122)),
 > and an LLM plugin jar. **Gemini** (`fess-llm-gemini`, published on
-> maven.codelibs.org for released Fess versions) is the documented provider;
-> **Ollama** (`fess-llm-ollama`, also published, no key, a model on your own
-> machine) is the one to use without an account.
+> maven.codelibs.org, as a release and as a `15.11.0-SNAPSHOT`) is the documented
+> provider; **Ollama** (`fess-llm-ollama`, published the same way, no key, a model
+> on your own machine) is the one to use without an account.
 > **`fess-llm-claude` is not published** (it is on neither maven.codelibs.org nor
 > Maven Central): the Claude settings of this repository only let you check the
 > card locally with a jar you build yourself (`LLM_PLUGIN_LOCAL_DIR`) and are not
@@ -416,8 +416,8 @@ All of these are required for the card; a key alone is not enough:
 | Need | With the default pins | How |
 |---|---|---|
 | Fess with the AI summary API ([fess#4072](https://github.com/codelibs/fess/pull/4072)) | `FESS_VERSION=15.10.0` has none | a Fess build that contains it (merged into `main`, in no release yet): set `FESS_VERSION` (it also selects the `fess_config.properties` base, taken from `main` for a `-SNAPSHOT`) and, until an image with it is published, `FESS_IMAGE` to a locally built one |
-| The helpdesk theme of the 15.11 line (15.11.7, with the card and the new layout; [#121](https://github.com/codelibs/fess-themes/pull/121), [#122](https://github.com/codelibs/fess-themes/pull/122), [#124](https://github.com/codelibs/fess-themes/pull/124)) | the `15.10.x` branch has none | `FESS_THEMES_BRANCH=main` (and `FESS_THEMES_REPO` for a local checkout) when running `setup.sh`; remove `data/fess/themes/helpdesk` first so it is fetched again |
-| An LLM plugin jar | none installed | `bin/setup.sh` downloads `fess-llm-<provider>` (default `ollama`) for a released `FESS_VERSION` (from maven.codelibs.org, checking its SHA-1); otherwise build the plugin and set `LLM_PLUGIN_LOCAL_DIR` (no 15.11 artifact is published, and `fess-llm-claude` has no release at all). Without the jar, the default provider only warns and the demo stays plain search |
+| The helpdesk theme of the 15.11 line (15.11.7, with the card and the new layout; [#121](https://github.com/codelibs/fess-themes/pull/121), [#122](https://github.com/codelibs/fess-themes/pull/122), [#124](https://github.com/codelibs/fess-themes/pull/124)) | the `15.10.x` branch has none | nothing to set with a `-SNAPSHOT` `FESS_VERSION`: `setup.sh` then fetches the `main` branch (`FESS_THEMES_BRANCH` and `FESS_THEMES_REPO` still override it); remove `data/fess/themes/helpdesk` first so it is fetched again |
+| An LLM plugin jar | none installed | `bin/setup.sh` downloads `fess-llm-<provider>` (default `ollama`) from maven.codelibs.org, checking its SHA-1: the release repository for a released `FESS_VERSION`, the snapshot repository (the newest build) for a `-SNAPSHOT` one. `fess-llm-ollama` and `fess-llm-gemini` have a `15.11.0-SNAPSHOT` there; `fess-llm-claude` has no artifact at all, so build it and set `LLM_PLUGIN_LOCAL_DIR`. Without the jar, the default provider only warns and the demo stays plain search |
 | An API key | none | none for the default `LLM_PROVIDER=ollama`, which needs an [Ollama server on the host](#local-model-with-ollama) instead; `GEMINI_API_KEY` in `.env` for `gemini` (`ANTHROPIC_API_KEY` only for the local Claude check) |
 
 The summary does not need `rag.chat.enabled` (the `snapshot` image serves it
@@ -437,11 +437,13 @@ from `.env.example`). **`GEMINI_API_KEY` goes only there**: not into
 
 ```properties
 FESS_VERSION=15.11.0-SNAPSHOT
-FESS_IMAGE=<your locally built Fess 15.11 image>
+FESS_IMAGE=ghcr.io/codelibs/fess:snapshot
 LLM_PROVIDER=gemini
 GEMINI_API_KEY=<your key>
-LLM_PLUGIN_LOCAL_DIR=/path/to/dir/with/fess-llm-gemini-15.11.0-SNAPSHOT.jar
 ```
+
+`setup.sh` downloads `fess-llm-gemini-15.11.0-SNAPSHOT` and fetches the theme from
+`main` by itself. Set `LLM_PLUGIN_LOCAL_DIR` only to use a jar you built.
 
 Without an API key (an organisation policy may forbid them), Gemini can use
 Application Default Credentials against Vertex AI, if your `fess-llm-gemini` build
@@ -464,7 +466,7 @@ and a directory with your own build of `fess-llm-claude-<version>.jar` in
 
 ```bash
 rm -rf data/fess/themes/helpdesk
-FESS_THEMES_BRANCH=feat/helpdesk-ai-summary bash ./bin/setup.sh
+bash ./bin/setup.sh
 docker compose -f compose.yaml up -d --wait
 ```
 
@@ -508,10 +510,10 @@ LLM_PROVIDER=ollama
 OLLAMA_MODEL=gemma4:12b-mlx
 # OLLAMA_API_URL=http://host.docker.internal:11434   (the default)
 # OLLAMA_TIMEOUT_MS=120000                           (the default)
-# fess-llm-ollama: downloaded for a released FESS_VERSION; for a 15.11 snapshot
-# build it and point at the directory of the jar:
-LLM_PLUGIN_LOCAL_DIR=/path/to/dir/with/fess-llm-ollama-15.11.0-SNAPSHOT.jar
 ```
+
+`fess-llm-ollama` is downloaded by `setup.sh` (the release for a released `FESS_VERSION`,
+the `15.11.0-SNAPSHOT` build for a snapshot).
 
 and run `bin/setup.sh` and `docker compose up -d` as above. `fess01` reaches the
 host as `host.docker.internal` (`extra_hosts` in `compose.yaml`). On Linux,
