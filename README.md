@@ -114,7 +114,7 @@ default: see [AI summary](#ai-summary-opt-in). Without a key the demo is plain
   chunks and stores their vectors (Content Chunk Vector Indexer job); and
   `rank.fusion.engine.enabled=true` makes each search one OpenSearch `hybrid`
   query.
-- **AI summary** (opt-in; needs an unreleased Fess build and theme): `bin/setup.sh` installs the plugin
+- **AI summary** (opt-in; needs Fess 15.11, which is not released yet, and the 15.11 theme): `bin/setup.sh` installs the plugin
   jar of the chosen LLM provider, and `bin/fess-entrypoint.sh` switches the
   feature on at container start when the provider's API key is set (for
   `LLM_PROVIDER=ollama`, which needs no key, when it is chosen). See
@@ -358,13 +358,13 @@ normal results: a few sentences with `[n]` citations that link to the cited
 pages, an "AI-generated, check the sources" notice, and the usual results
 below. It is an **Experimental** Fess feature (`POST /api/v2/search/summary`).
 
-> **Status: unreleased, and not yet tried against a live provider.**
-> The card needs three pieces, and the first two are in no release yet (both
-> pull requests were still open when this was written):
+> **Status: in Fess `main`, not in a release, and not yet tried against the live Gemini API.**
+> The card needs three pieces. The first two are merged but in no release yet:
 > a Fess build with the `POST /api/v2/search/summary` API
 > ([codelibs/fess#4072](https://github.com/codelibs/fess/pull/4072)),
-> the `helpdesk` theme 15.11.2 with the card
-> ([codelibs/fess-themes#121](https://github.com/codelibs/fess-themes/pull/121)),
+> the `helpdesk` theme of the 15.11 line, on the `main` branch of fess-themes
+> ([#121](https://github.com/codelibs/fess-themes/pull/121) and
+> [#122](https://github.com/codelibs/fess-themes/pull/122)),
 > and an LLM plugin jar. **Gemini** (`fess-llm-gemini`, published on
 > maven.codelibs.org for released Fess versions) is the documented provider;
 > **Ollama** (`fess-llm-ollama`, also published, no key, a model on your own
@@ -372,9 +372,10 @@ below. It is an **Experimental** Fess feature (`POST /api/v2/search/summary`).
 > **`fess-llm-claude` is not published** (it is on neither maven.codelibs.org nor
 > Maven Central): the Claude settings of this repository only let you check the
 > card locally with a jar you build yourself (`LLM_PLUGIN_LOCAL_DIR`) and are not
-> a way to run a public demo. So far the card has been run end to end only against
-> a mock LLM server and the retrieval was measured with the benchmarks below;
-> **nothing has been run against the live Gemini API.**
+> a way to run a public demo. The card has been run end to end against a mock LLM
+> server and against a local model through Ollama (see
+> [Local model with Ollama](#local-model-with-ollama)); **nothing has been run
+> against the live Gemini API.**
 
 What the card does:
 
@@ -390,8 +391,9 @@ What the card does:
   These behaviours were observed on this stack with a mock Anthropic server
   (not a real provider): the card, the cache, the rate limit, the 60-second
   skip after a provider error and the hidden card on `NO_ANSWER`, an error or
-  no first token within 8 seconds. The answer quality with a real model has
-  **not** been checked.
+  no first token within 30 seconds. The answer quality with a hosted model has
+  **not** been checked; for a local model see
+  [Local model with Ollama](#local-model-with-ollama).
 
 ### What you need
 
@@ -399,8 +401,8 @@ All four of these are required for the card; a key alone is not enough:
 
 | Need | With the default pins | How |
 |---|---|---|
-| Fess with the AI summary API ([fess#4072](https://github.com/codelibs/fess/pull/4072)) | `FESS_VERSION=15.10.0` has none | a Fess build that contains it: set `FESS_VERSION` (it also selects the `fess_config.properties` base, taken from `main` for a `-SNAPSHOT`) and, while no such image is published, `FESS_IMAGE` to a locally built one |
-| The helpdesk theme with the card (15.11.2, [fess-themes#121](https://github.com/codelibs/fess-themes/pull/121)) | the `15.10.x` branch has none | `FESS_THEMES_BRANCH` (for example `feat/helpdesk-ai-summary`, the branch of that pull request, until it is merged and released; and `FESS_THEMES_REPO` for a local checkout) when running `setup.sh`; remove `data/fess/themes/helpdesk` first so it is fetched again |
+| Fess with the AI summary API ([fess#4072](https://github.com/codelibs/fess/pull/4072)) | `FESS_VERSION=15.10.0` has none | a Fess build that contains it (merged into `main`, in no release yet): set `FESS_VERSION` (it also selects the `fess_config.properties` base, taken from `main` for a `-SNAPSHOT`) and, until an image with it is published, `FESS_IMAGE` to a locally built one |
+| The helpdesk theme of the 15.11 line (15.11.6, with the card and the new layout; [#121](https://github.com/codelibs/fess-themes/pull/121), [#122](https://github.com/codelibs/fess-themes/pull/122)) | the `15.10.x` branch has none | `FESS_THEMES_BRANCH=main` (and `FESS_THEMES_REPO` for a local checkout) when running `setup.sh`; remove `data/fess/themes/helpdesk` first so it is fetched again |
 | An LLM plugin jar | none installed | `bin/setup.sh` downloads `fess-llm-gemini` for a released `FESS_VERSION` (from maven.codelibs.org, checking its SHA-1); otherwise build the plugin and set `LLM_PLUGIN_LOCAL_DIR` (no 15.11 artifact is published, and `fess-llm-claude` has no release at all) |
 | An API key | none | `GEMINI_API_KEY` in `.env` (`ANTHROPIC_API_KEY` only for the local Claude check); none for `LLM_PROVIDER=ollama`, which needs an [Ollama server on the host](#local-model-with-ollama) instead |
 
@@ -489,7 +491,7 @@ model after 5 minutes without a request (its `OLLAMA_KEEP_ALIVE`), so the first
 question after a pause takes a few seconds longer while the model loads;
 `OLLAMA_TIMEOUT_MS` (default 120000, the plugin's own default is 60000) is how
 long Fess waits for the model, and the theme still hides the card when no first
-token arrives in time. Check the connection with
+token arrives within 30 seconds (or the answer then stays silent for 30 seconds). Check the connection with
 `curl http://localhost:11434/api/tags` on the host.
 
 ### How the settings and the key reach Fess
@@ -537,6 +539,24 @@ AI summary disabled (plain search)", and the theme shows no card. Search,
 the answers and the category tiles behave as they do without this feature.
 An unknown `LLM_PROVIDER`, or a key whose plugin jar is missing, is reported in
 the container log and also leaves search plain.
+
+**Measured with `gemma4:12b-mlx` on an Apple-silicon Mac**, through a live Fess
+15.11 build and the unmodified `fess-llm-ollama` plugin, with 40 questions
+(questions the pages answer and questions they do not):
+
+| Check | Result |
+|---|---|
+| Deciding that the pages do not answer a question (no card) | precision 1.0, recall 1.0 |
+| Citations that point to a source that does not exist | 0 |
+| Several sources lumped into one marker such as `[1, 2, 3]` | 0 |
+| Tokens generated per answer | 79 on average, 162 at most |
+| Time to the first chunk / to the whole answer (median, GPU shared with other work) | 6.6 s / 10.4 s |
+
+Two weaknesses remain: one answer cited five sources where fewer were needed,
+and one generalised a rule ("all health checks are free") beyond what the pages
+say. An answer is a reading aid, not the page; the card says so and links to the
+sources. The first chunk can take longer than ten seconds on a busy machine, which
+is why the theme waits 30 seconds before it gives up.
 
 ### Notes for a public demo
 
