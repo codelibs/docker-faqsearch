@@ -332,8 +332,8 @@ permissions, deflate level 9), so two runs give the same hash. Deflate output
 can differ with another zlib, so publish one zip and pin that hash. The zip is
 meant to be hosted at
 `https://fess.codelibs.org/datasets/docker-faqsearch/mirai-city-content-YYYYMMDD.zip`,
-and `CONTENT_ZIP_URL` is expected to look like that. No default is set: it is empty
-until a zip is uploaded.
+and `.env.example` points `CONTENT_ZIP_URL` at the published zip (with its
+`CONTENT_ZIP_SHA256`). Empty both values to build the site from `content-src/` instead.
 
 The first version
 of the tables came from `content-src/seed_tables.py`; the CSV files are the
