@@ -234,9 +234,15 @@ without it search stays keyword-only:
 FESS_ACCESS_TOKEN=<your-access-token> ./bin/register-faq-crawl.sh
 ```
 
+It also registers a **path mapping** (type `D`, displaying) that turns the
+crawled `http://content/` into the published copy of the site
+(`CONTENT_PUBLIC_URL`, default
+`https://fess.codelibs.org/datasets/docker-faqsearch/mirai-city-content-20261211/`),
+so that clicking a result opens a page instead of a host name only Docker knows.
+
 Re-running it is safe — it updates an existing `WebConfig` named
-`faq-content` to the settings of the script and always (re-)starts the crawl
-and the vector job. The settings are: depth 4 (hub → category index → page; the
+`faq-content` and the path mapping to the settings of the script and always
+(re-)starts the crawl and the vector job. The settings are: depth 4 (hub → category index → page; the
 hub links every index page and every index page links its siblings, so 2 would
 also reach them), a maximum access count of 5000 (the site has about 2,770
 pages plus about 35 index pages), 3 crawler threads with
@@ -358,7 +364,7 @@ normal results: a few sentences with `[n]` citations that link to the cited
 pages, an "AI-generated, check the sources" notice, and the usual results
 below. It is an **Experimental** Fess feature (`POST /api/v2/search/summary`).
 
-> **Status: in Fess `main`, not in a release, and not yet tried against the live Gemini API.**
+> **Status: in Fess `main`, not in a release.**
 > The card needs three pieces. The first two are merged but in no release yet:
 > a Fess build with the `POST /api/v2/search/summary` API
 > ([codelibs/fess#4072](https://github.com/codelibs/fess/pull/4072)),
@@ -372,10 +378,11 @@ below. It is an **Experimental** Fess feature (`POST /api/v2/search/summary`).
 > **`fess-llm-claude` is not published** (it is on neither maven.codelibs.org nor
 > Maven Central): the Claude settings of this repository only let you check the
 > card locally with a jar you build yourself (`LLM_PLUGIN_LOCAL_DIR`) and are not
-> a way to run a public demo. The card has been run end to end against a mock LLM
-> server and against a local model through Ollama (see
-> [Local model with Ollama](#local-model-with-ollama)); **nothing has been run
-> against the live Gemini API.**
+> a way to run a public demo. The card has been run end to end against a local
+> model through Ollama (see [Local model with Ollama](#local-model-with-ollama)),
+> against Gemini (`gemini-3.5-flash-lite`, with an API key and with Application
+> Default Credentials) and against Claude (`claude-haiku-5-5`). A free Gemini key
+> is rate limited (15 requests per minute), which a busy demo exceeds.
 
 What the card does:
 
@@ -414,6 +421,10 @@ is older than that change, add `-Dfess.config.rag.chat.enabled=true` to
 screen.
 
 ### Enable it
+
+The default provider is Ollama (`LLM_PROVIDER=ollama`, no key; see
+[Local model with Ollama](#local-model-with-ollama)). The settings below choose
+Gemini instead.
 
 Put the settings in `.env` (git-ignored; `setup.sh` creates it with mode 600
 from `.env.example`). **`GEMINI_API_KEY` goes only there**: not into
@@ -464,8 +475,8 @@ version it is installed into.
 `GEMINI_MODEL` (default in `.env.example`: `gemini-3.5-flash-lite`) and
 `CLAUDE_MODEL` (empty: the plugin default) pick the model.
 The `fess-llm-gemini` 15.10 plugin's own default model has been shut down by
-Google, which is why a model is set; the id in `.env.example` **has not been
-checked with a live key** — if the card never appears, check
+Google, which is why a model is set; the id in `.env.example` was checked with a
+live key — if the card never appears, check
 `data/fess/var/log/fess/fess.log` and `fess-llm.log` for a "model not found"
 error, and set a model your key can use (Google AI Studio lists them). A Claude model that rejects `thinking: disabled`
 (for example `claude-sonnet-5-5`) needs `rag.llm.claude.thinking.type`

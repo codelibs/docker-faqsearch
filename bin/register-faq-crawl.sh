@@ -41,6 +41,11 @@ Environment:
   CRAWL_INTERVAL_MS  Wait between two requests of a thread, in ms (default: 500;
                      fessctl's own default of 10000 would take hours for
                      2,800 pages)
+  CONTENT_PUBLIC_URL Where the pages of the demo site are published (default:
+                     the expanded copy next to CONTENT_ZIP_URL of .env.example).
+                     The crawler fetches http://content/ inside Docker, which a
+                     browser cannot open, so a path mapping makes the result
+                     links point here.
 Environment (consumed by fessctl):
   FESS_ENDPOINT      Fess base URL (default: http://localhost:8080)
   FESS_ACCESS_TOKEN  Admin-api access token (required)
@@ -109,7 +114,7 @@ webconfig_args=(
   --permission "{role}guest"
 )
 
-# --- webconfig_result <verb>: check a fessctl create/update answer on stdin ---
+# --- webconfig_result <verb> [noun]: check a fessctl create/update answer on stdin ---
 webconfig_result() {
   python3 -c '
 import sys, json
@@ -117,8 +122,8 @@ d = json.load(sys.stdin).get("response", {})
 if d.get("status") != 0:
     sys.stderr.write("fessctl: " + str(d.get("message", "request failed")) + "\n")
     sys.exit(1)
-print(sys.argv[1] + " WebConfig id=" + str(d.get("id", "")))
-' "$1"
+print(sys.argv[1] + " " + sys.argv[2] + " id=" + str(d.get("id", "")))
+' "$1" "${2:-WebConfig}"
 }
 
 if [ -n "$existing" ]; then
@@ -129,6 +134,33 @@ else
   echo "Registering WebConfig: ${name} -> ${target_url}"
   fessctl webconfig create --name "$name" "${webconfig_args[@]}" -o json | webconfig_result Created \
     || die "failed to create the WebConfig."
+fi
+
+# --- the links of the results: a path mapping for displaying (type D) turns the
+#     crawled http://content/ into the published copy of the site, so that a click
+#     on a result does not end on a host name only Docker knows ---
+public_url="${CONTENT_PUBLIC_URL:-https://fess.codelibs.org/datasets/docker-faqsearch/mirai-city-content-20261211/}"
+case "$public_url" in */) ;; *) public_url="${public_url}/";; esac
+pathmap_regex="^http://content/"
+pathmap_id=$(fessctl pathmap list -o json 2>/dev/null | python3 -c '
+import sys, json
+try:
+    d = json.load(sys.stdin)
+except Exception:
+    sys.exit(0)
+for s in d.get("response", {}).get("settings", []):
+    if s.get("regex") == sys.argv[1]:
+        print(s.get("id", ""))
+        break
+' "$pathmap_regex" || true)
+if [ -n "$pathmap_id" ]; then
+  echo "PathMapping already registered (id=${pathmap_id}); updating it to ${public_url}"
+  fessctl pathmap update "$pathmap_id" --regex "$pathmap_regex" --replacement "$public_url" --process-type D -o json \
+    | webconfig_result Updated PathMapping || die "failed to update the path mapping."
+else
+  echo "Registering PathMapping: ${pathmap_regex} -> ${public_url} (displaying)"
+  fessctl pathmap create --regex "$pathmap_regex" --replacement "$public_url" --process-type D -o json \
+    | webconfig_result Created PathMapping || die "failed to create the path mapping."
 fi
 
 if [ "$crawl" -ne 1 ]; then

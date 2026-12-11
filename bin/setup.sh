@@ -85,7 +85,7 @@ rm -f ${base_dir}/data/fess/usr/share/fess/app/WEB-INF/plugin/fess-*.jar
 # image is not used: its download step cannot be relied on for these plugins.
 # LLM_PLUGIN_LOCAL_DIR copies a locally built jar instead of downloading one
 # (the 15.11 artifacts are not published yet).
-llm_provider=$(setting LLM_PROVIDER); llm_provider="${llm_provider:-gemini}"
+llm_provider=$(setting LLM_PROVIDER); llm_provider="${llm_provider:-ollama}"
 case "${llm_provider}" in
   gemini) llm_key=$(setting GEMINI_API_KEY)
           # GEMINI_AUTH=adc: Application Default Credentials against Vertex AI, no key.

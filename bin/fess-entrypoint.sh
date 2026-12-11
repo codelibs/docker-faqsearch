@@ -66,7 +66,7 @@ else
 fi
 
 PLUGIN_DIR="${FESS_PLUGIN_DIR:-/usr/share/fess/app/WEB-INF/plugin}"
-provider="${LLM_PROVIDER:-gemini}"
+provider="${LLM_PROVIDER:-ollama}"
 needs_key=1
 case "${provider}" in
   gemini) llm_key="${GEMINI_API_KEY:-}"; llm_model="${GEMINI_MODEL:-}"; key_var=FESS_CONFIG_RAG_LLM_GEMINI_API_KEY ;;
