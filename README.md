@@ -375,10 +375,8 @@ below. It is an **Experimental** Fess feature (`POST /api/v2/search/summary`).
 > maven.codelibs.org, as a release and as a `15.11.0-SNAPSHOT`) is the documented
 > provider; **Ollama** (`fess-llm-ollama`, published the same way, no key, a model
 > on your own machine) is the one to use without an account.
-> **`fess-llm-claude` is not published** (it is on neither maven.codelibs.org nor
-> Maven Central): the Claude settings of this repository only let you check the
-> card locally with a jar you build yourself (`LLM_PLUGIN_LOCAL_DIR`) and are not
-> a way to run a public demo. The card has been run end to end against a local
+> **Claude** (`fess-llm-claude`) is published as a `15.11.0-SNAPSHOT` only (no
+> release yet) and is set up the same way with `ANTHROPIC_API_KEY`. The card has been run end to end against a local
 > model through Ollama (see [Local model with Ollama](#local-model-with-ollama)),
 > against Gemini (`gemini-3.5-flash-lite`, with an API key and with Application
 > Default Credentials) and against Claude (`claude-haiku-5-5`). A free Gemini key
@@ -417,8 +415,8 @@ All of these are required for the card; a key alone is not enough:
 |---|---|---|
 | Fess with the AI summary API ([fess#4072](https://github.com/codelibs/fess/pull/4072)) | `FESS_VERSION=15.10.0` has none | a Fess build that contains it (merged into `main`, in no release yet): set `FESS_VERSION` (it also selects the `fess_config.properties` base, taken from `main` for a `-SNAPSHOT`) and, until an image with it is published, `FESS_IMAGE` to a locally built one |
 | The helpdesk theme of the 15.11 line (15.11.7, with the card and the new layout; [#121](https://github.com/codelibs/fess-themes/pull/121), [#122](https://github.com/codelibs/fess-themes/pull/122), [#124](https://github.com/codelibs/fess-themes/pull/124)) | the `15.10.x` branch has none | nothing to set with a `-SNAPSHOT` `FESS_VERSION`: `setup.sh` then fetches the `main` branch (`FESS_THEMES_BRANCH` and `FESS_THEMES_REPO` still override it); remove `data/fess/themes/helpdesk` first so it is fetched again |
-| An LLM plugin jar | none installed | `bin/setup.sh` downloads `fess-llm-<provider>` (default `ollama`) from maven.codelibs.org, checking its SHA-1: the release repository for a released `FESS_VERSION`, the snapshot repository (the newest build) for a `-SNAPSHOT` one. `fess-llm-ollama` and `fess-llm-gemini` have a `15.11.0-SNAPSHOT` there; `fess-llm-claude` has no artifact at all, so build it and set `LLM_PLUGIN_LOCAL_DIR`. Without the jar, the default provider only warns and the demo stays plain search |
-| An API key | none | none for the default `LLM_PROVIDER=ollama`, which needs an [Ollama server on the host](#local-model-with-ollama) instead; `GEMINI_API_KEY` in `.env` for `gemini` (`ANTHROPIC_API_KEY` only for the local Claude check) |
+| An LLM plugin jar | none installed | `bin/setup.sh` downloads `fess-llm-<provider>` (default `ollama`) from maven.codelibs.org, checking its SHA-1: the release repository for a released `FESS_VERSION`, the snapshot repository (the newest build) for a `-SNAPSHOT` one. `fess-llm-ollama`, `fess-llm-gemini` and `fess-llm-claude` all have a `15.11.0-SNAPSHOT` there. To use a jar you built yourself, set `LLM_PLUGIN_LOCAL_DIR`. Without the jar, the default provider only warns and the demo stays plain search |
+| An API key | none | none for the default `LLM_PROVIDER=ollama`, which needs an [Ollama server on the host](#local-model-with-ollama) instead; `GEMINI_API_KEY` in `.env` for `gemini` (`ANTHROPIC_API_KEY` for `claude`) |
 
 The summary does not need `rag.chat.enabled` (the `snapshot` image serves it
 with the chat off); this demo leaves it off, so there is no `/chat` screen. If
@@ -460,9 +458,8 @@ GOOGLE_ADC_FILE=<home>/.config/gcloud/application_default_credentials.json
 The credentials file is mounted read-only into the Fess container; no key is
 passed.
 
-For the local Claude check only: `LLM_PROVIDER=claude`, `ANTHROPIC_API_KEY=<your key>`
-and a directory with your own build of `fess-llm-claude-<version>.jar` in
-`LLM_PLUGIN_LOCAL_DIR`. Then fetch the theme and the plugin and start:
+For Claude: `LLM_PROVIDER=claude` and `ANTHROPIC_API_KEY=<your key>`. Then fetch
+the theme and the plugin and start:
 
 ```bash
 rm -rf data/fess/themes/helpdesk
