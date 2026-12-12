@@ -44,10 +44,15 @@ setting() {
 fess_plugins=""
 
 # fess-themes branch to fetch the helpdesk theme from (default: 15.10.x, the
-# branch that matches the Fess 15.10 pinned in .env.example).
+# branch that matches the Fess 15.10 pinned in .env.example; main for a
+# FESS_VERSION ending in -SNAPSHOT, which is where the next release is built).
 # Override with FESS_THEMES_BRANCH=<branch> to test theme changes from another
 # branch.
-fess_themes_branch="${FESS_THEMES_BRANCH:-15.10.x}"
+case "$(setting FESS_VERSION)" in
+  *-SNAPSHOT) default_themes_branch=main ;;
+  *) default_themes_branch=15.10.x ;;
+esac
+fess_themes_branch="${FESS_THEMES_BRANCH:-${default_themes_branch}}"
 
 # fess-themes source repo. Defaults to the public GitHub repo; override with
 # FESS_THEMES_REPO=/path/to/local/fess-themes to fetch from a local checkout.
@@ -117,16 +122,32 @@ install_llm_plugin() {
     echo "Installing ${artifact} from ${jars[0]}..."
     cp "${jars[0]}" "${plugin_dir}/" || { echo "ERROR: could not copy ${jars[0]}." >&2; return 1; }
   else
-    if ! echo "${fess_version}" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
-      echo "ERROR: FESS_VERSION=${fess_version} is not a released version, so ${artifact} cannot be downloaded." >&2
-      echo "       Build the plugin and set LLM_PLUGIN_LOCAL_DIR to the directory of its jar." >&2
-      return 1
-    fi
+    # A release is on maven.codelibs.org or Maven Central. A -SNAPSHOT is on the
+    # snapshot repository of maven.codelibs.org only (not every plugin has one).
+    case "${fess_version}" in
+      *-SNAPSHOT) snapshot=1; repos="https://maven.codelibs.org/snapshot" ;;
+      *) snapshot=""; repos="https://maven.codelibs.org/release https://repo1.maven.org/maven2"
+         if ! echo "${fess_version}" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+           echo "ERROR: FESS_VERSION=${fess_version} is not a released version, so ${artifact} cannot be downloaded." >&2
+           echo "       Build the plugin and set LLM_PLUGIN_LOCAL_DIR to the directory of its jar." >&2
+           return 1
+         fi ;;
+    esac
     jar_name="${artifact}-${fess_version}.jar"
     tmp_jar=$(mktemp)
     fetched=""
-    for repo in https://maven.codelibs.org/release https://repo1.maven.org/maven2; do
-      url="${repo}/org/codelibs/fess/${artifact}/${fess_version}/${jar_name}"
+    for repo in ${repos}; do
+      remote_version="${fess_version}"
+      if [ -n "${snapshot}" ]; then
+        # A snapshot is stored under a timestamped file name; the newest one is
+        # named in maven-metadata.xml.
+        meta=$(curl -fsSL "${repo}/org/codelibs/fess/${artifact}/${fess_version}/maven-metadata.xml" 2>/dev/null) || continue
+        stamp=$(printf '%s' "${meta}" | sed -n 's#.*<timestamp>\([^<]*\)</timestamp>.*#\1#p' | head -n1)
+        build=$(printf '%s' "${meta}" | sed -n 's#.*<buildNumber>\([^<]*\)</buildNumber>.*#\1#p' | head -n1)
+        [ -n "${stamp}" ] && [ -n "${build}" ] || continue
+        remote_version="${fess_version%-SNAPSHOT}-${stamp}-${build}"
+      fi
+      url="${repo}/org/codelibs/fess/${artifact}/${fess_version}/${artifact}-${remote_version}.jar"
       echo "Downloading ${url}..."
       # -f: an HTTP error must not leave an error page behind as a jar.
       curl -fsSL -o "${tmp_jar}" "${url}" 2>/dev/null || continue
@@ -141,7 +162,7 @@ install_llm_plugin() {
     done
     if [ -z "${fetched}" ]; then
       rm -f "${tmp_jar}"
-      echo "ERROR: ${jar_name} could not be downloaded from maven.codelibs.org or Maven Central." >&2
+      echo "ERROR: ${jar_name} could not be downloaded from ${repos}." >&2
       echo "       It may not be published for this version. Build it and set LLM_PLUGIN_LOCAL_DIR to the directory of its jar." >&2
       return 1
     fi
