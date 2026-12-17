@@ -1203,7 +1203,8 @@ an admin registers:
   `seed-faq.sh` registers three synonym pairs: 大型ごみ → 粗大ごみ,
   引越し → 転入届 and "bulky trash" → "bulky waste".
 
-> **⚠️ Registering a related query changes the search results themselves,
+> [!WARNING]
+> **Registering a related query changes the search results themselves,
 > not just a UI suggestion chip.** Fess's `QueryStringBuilder`
 > (`buildBaseQuery()`) OR-expands every registered related query into the
 > actual search query sent to OpenSearch — when a visitor's whole query equals
