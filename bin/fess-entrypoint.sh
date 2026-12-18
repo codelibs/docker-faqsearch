@@ -23,6 +23,9 @@
 #   rag.summary.enabled=true  fess_config.properties channel -> -Dfess.config.*
 #   rag.llm.<provider>.model  fess_config.properties channel -> -Dfess.config.*
 #                             (only when GEMINI_MODEL / CLAUDE_MODEL / OLLAMA_MODEL is set)
+#   rag.llm.gemini.retry.max  fess_config.properties channel -> -Dfess.config.*
+#                             (3 attempts: the plugin's 10 wait about 17 minutes on a 429,
+#                             long after the theme has given up on the summary)
 #   GEMINI_AUTH=adc          with LLM_PROVIDER=gemini: no key; the plugin authenticates with
 #                             Application Default Credentials against Vertex AI:
 #                             rag.llm.gemini.auth.type=adc, .vertex.project (GEMINI_VERTEX_PROJECT),
@@ -94,6 +97,9 @@ else
   fi
   if [ -n "${llm_model}" ]; then
     opts="${opts} -Dfess.config.rag.llm.${provider}.model=${llm_model}"
+  fi
+  if [ "${provider}" = "gemini" ]; then
+    opts="${opts} -Dfess.config.rag.llm.gemini.retry.max=3"
   fi
   if [ "${gemini_adc}" = "1" ]; then
     opts="${opts} -Dfess.config.rag.llm.gemini.auth.type=adc"

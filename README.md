@@ -536,6 +536,7 @@ container log):
 | `rag.llm.name=<provider>` | `system.properties` | `-Dfess.system.rag.llm.name=<provider>` |
 | `rag.summary.enabled=true` | `fess_config.properties` | `-Dfess.config.rag.summary.enabled=true` |
 | `rag.llm.<provider>.model` (only when `GEMINI_MODEL` / `CLAUDE_MODEL` / `OLLAMA_MODEL` is set) | `fess_config.properties` | `-Dfess.config.rag.llm.<provider>.model=...` |
+| `rag.llm.gemini.retry.max=3`, only for `LLM_PROVIDER=gemini` (the plugin's 10 attempts wait about 17 minutes on a `429`) | `fess_config.properties` | `-Dfess.config.rag.llm.gemini.retry.max=3` |
 | `rag.llm.claude.api.url` (only when `CLAUDE_API_URL` is set) | `fess_config.properties` | `-Dfess.config.rag.llm.claude.api.url=...` |
 | `rag.llm.ollama.api.url` (`OLLAMA_API_URL`) and `rag.llm.ollama.timeout` (`OLLAMA_TIMEOUT_MS`), only for `LLM_PROVIDER=ollama` | `fess_config.properties` | `-Dfess.config.rag.llm.ollama.api.url=...`, `-Dfess.config.rag.llm.ollama.timeout=...` |
 | `rag.llm.<provider>.api.key` | `fess_config.properties` | the **environment variable** `FESS_CONFIG_RAG_LLM_GEMINI_API_KEY` / `FESS_CONFIG_RAG_LLM_CLAUDE_API_KEY` |
