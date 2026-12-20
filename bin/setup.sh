@@ -44,12 +44,13 @@ setting() {
 fess_plugins=""
 
 # fess-themes branch to fetch the helpdesk theme from (default: 15.10.x, the
-# branch that matches the Fess 15.10 pinned in .env.example; main for a
-# FESS_VERSION ending in -SNAPSHOT, which is where the next release is built).
+# branch that matches the Fess 15.10 pinned in .env.example; main, which is the
+# 15.11 line, for Fess 15.11 and for a FESS_VERSION ending in -SNAPSHOT). When
+# fess-themes main moves past 15.11, point 15.11.* at its own branch.
 # Override with FESS_THEMES_BRANCH=<branch> to test theme changes from another
 # branch.
 case "$(setting FESS_VERSION)" in
-  *-SNAPSHOT) default_themes_branch=main ;;
+  *-SNAPSHOT | 15.11.*) default_themes_branch=main ;;
   *) default_themes_branch=15.10.x ;;
 esac
 fess_themes_branch="${FESS_THEMES_BRANCH:-${default_themes_branch}}"

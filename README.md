@@ -135,10 +135,14 @@ $ bash ./bin/setup.sh
 ```
 
 > **Working on the theme itself?** `setup.sh` fetches `helpdesk` from the
-> `15.10.x` branch of the public fess-themes repo by default, which matches
-> Fess 15.10 (and has no AI summary card). It fetches only when
-> `data/fess/themes/helpdesk` does not exist: remove that directory to fetch
-> again. Override either end to test unreleased theme changes —
+> public fess-themes repo: the `15.10.x` branch for Fess 15.10 (no AI summary
+> card), and `main` for Fess 15.11 and `-SNAPSHOT` builds. It fetches only when
+> `data/fess/themes/helpdesk` does not exist. To fetch again, remove that
+> directory, run `setup.sh`, and recreate Fess with
+> `docker compose -f compose.yaml up -d --force-recreate fess01`: a running
+> `fess01` keeps the removed directory mounted and answers 404 on every page,
+> and `up -d` alone does not recreate it unless its configuration changed.
+> Override either end to test unreleased theme changes —
 > `FESS_THEMES_REPO` accepts anything `git clone` does, including a local
 > filesystem path:
 >
@@ -414,7 +418,7 @@ All of these are required for the card; a key alone is not enough:
 | Need | With the default pins | How |
 |---|---|---|
 | Fess with the AI summary API ([fess#4072](https://github.com/codelibs/fess/pull/4072)) | `FESS_VERSION=15.10.0` has none | a Fess build that contains it (merged into `main`, in no release yet): set `FESS_VERSION` (it also selects the `fess_config.properties` base, taken from `main` for a `-SNAPSHOT`) and, until an image with it is published, `FESS_IMAGE` to a locally built one |
-| The helpdesk theme of the 15.11 line (15.11.7, with the card and the new layout; [#121](https://github.com/codelibs/fess-themes/pull/121), [#122](https://github.com/codelibs/fess-themes/pull/122), [#124](https://github.com/codelibs/fess-themes/pull/124)) | the `15.10.x` branch has none | nothing to set with a `-SNAPSHOT` `FESS_VERSION`: `setup.sh` then fetches the `main` branch (`FESS_THEMES_BRANCH` and `FESS_THEMES_REPO` still override it); remove `data/fess/themes/helpdesk` first so it is fetched again |
+| The helpdesk theme of the 15.11 line (15.11.7, with the card and the new layout; [#121](https://github.com/codelibs/fess-themes/pull/121), [#122](https://github.com/codelibs/fess-themes/pull/122), [#124](https://github.com/codelibs/fess-themes/pull/124)) | the `15.10.x` branch has none | nothing to set with a 15.11 or `-SNAPSHOT` `FESS_VERSION`: `setup.sh` then fetches the `main` branch (`FESS_THEMES_BRANCH` and `FESS_THEMES_REPO` still override it); remove `data/fess/themes/helpdesk` first so it is fetched again, and recreate `fess01` with `docker compose -f compose.yaml up -d --force-recreate fess01` |
 | An LLM plugin jar | none installed | `bin/setup.sh` downloads `fess-llm-<provider>` (default `ollama`) from maven.codelibs.org, checking its SHA-1: the release repository for a released `FESS_VERSION`, the snapshot repository (the newest build) for a `-SNAPSHOT` one. `fess-llm-ollama`, `fess-llm-gemini` and `fess-llm-claude` all have a `15.11.0-SNAPSHOT` there. To use a jar you built yourself, set `LLM_PLUGIN_LOCAL_DIR`. Without the jar, the default provider only warns and the demo stays plain search |
 | An API key | none | none for the default `LLM_PROVIDER=ollama`, which needs an [Ollama server on the host](#local-model-with-ollama) instead; `GEMINI_API_KEY` in `.env` for `gemini` (`ANTHROPIC_API_KEY` for `claude`) |
 
@@ -1248,6 +1252,9 @@ every query in two rounds one minute apart (`SEED_ROUNDS`, default `2`), so
 the search-log step takes about a minute.
 
 ## Updating
+
+Steps that are needed for a particular Fess version are in
+[UPGRADING.md](UPGRADING.md).
 
 ```bash
 git pull
