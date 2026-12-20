@@ -50,8 +50,10 @@ MIN_CHARS, MAX_CHARS = 400, 1500  # h1 + body + contact block (what Fess indexes
 MIN_BODY_CHARS = 300  # the body alone
 WARN_CHARS = 1000  # content_chunker chunk size / helpdesk fragment size of the demo
 INDEX_PAGE_SIZE = 200  # links per category index page
-# The page's own heading repeats the title, so it is kept out of the index: a hit's excerpt is built
-# from the indexed text and would otherwise open with the title again.
+# Keeps the heading of the category indexes and the hub out of the index. The heading of a content
+# page is indexed: the chunk vectors are made from the indexed text only, and without the question
+# the page answers, fewer questions find it. The helpdesk theme of Fess 15.11 drops the repeated
+# title from the start of an excerpt.
 H1_OFF, H1_ON = "<!--googleoff: index-->", "<!--googleon: index-->"
 ERROR_LIMIT = 60  # errors listed on failure (all are counted)
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -667,7 +669,7 @@ def build(check_only, strict, out_dir=OUT_DIR):
             report.error(where, "body has no first paragraph (the answer)")
         elif re.match(r"^(#|\||[-*] |\d+\. )", page["body"].lstrip()):
             report.error(where, "the body must start with the answer paragraph (no heading, list or table first)")
-        main = f"{H1_OFF}<h1>{html.escape(page['title'], quote=False)}</h1>{H1_ON}\n{body_html}\n{contact_html}"
+        main = f"<h1>{html.escape(page['title'], quote=False)}</h1>\n{body_html}\n{contact_html}"
         n_total = len(plain_text(main))
         n_body = len(plain_text(body_html))
         page["chars"], page["body_chars"] = n_total, n_body
