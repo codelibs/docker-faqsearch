@@ -139,7 +139,7 @@ fi
 # --- the links of the results: a path mapping for displaying (type D) turns the
 #     crawled http://content/ into the published copy of the site, so that a click
 #     on a result does not end on a host name only Docker knows ---
-public_url="${CONTENT_PUBLIC_URL:-https://fess.codelibs.org/datasets/docker-faqsearch/mirai-city-content-20261211/}"
+public_url="${CONTENT_PUBLIC_URL:-https://fess.codelibs.org/datasets/docker-faqsearch/mirai-city-content-20261220/}"
 case "$public_url" in */) ;; *) public_url="${public_url}/";; esac
 pathmap_regex="^http://content/"
 pathmap_id=$(fessctl pathmap list -o json 2>/dev/null | python3 -c '
