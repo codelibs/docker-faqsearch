@@ -241,7 +241,7 @@ FESS_ACCESS_TOKEN=<your-access-token> ./bin/register-faq-crawl.sh
 It also registers a **path mapping** (type `D`, displaying) that turns the
 crawled `http://content/` into the published copy of the site
 (`CONTENT_PUBLIC_URL`, default
-`https://fess.codelibs.org/datasets/docker-faqsearch/mirai-city-content-20261211/`),
+`https://fess.codelibs.org/datasets/docker-faqsearch/mirai-city-content-20261220/`),
 so that clicking a result opens a page instead of a host name only Docker knows.
 
 Re-running it is safe — it updates an existing `WebConfig` named
