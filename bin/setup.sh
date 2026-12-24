@@ -12,7 +12,7 @@ fi
 # .env may hold an LLM API key.
 chmod 600 ${base_dir}/.env
 # An existing .env is never overwritten, so it keeps the pins of the checkout it
-# was created on. A Fess older than 15.9 ignores the hybrid search options, so the
+# was created on. A Fess older than 15.11 ignores rank.fusion.mode, so the
 # demo would silently run keyword-only: warn when the pins differ from .env.example.
 env_pin() {
   sed -n "s/^$2=//p" "${base_dir}/$1" | tail -n1 \
