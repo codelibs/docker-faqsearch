@@ -31,7 +31,7 @@ env_get() {
 }
 # Keep this fallback in sync with .env.example and compose.yaml.
 FESS_VERSION="${FESS_VERSION:-$(env_get FESS_VERSION)}"
-FESS_VERSION="${FESS_VERSION:-15.10.0}"
+FESS_VERSION="${FESS_VERSION:-snapshot}"
 
 overlay="${base_dir}/conf/fess_config.overlay.properties"
 local_overlay="${base_dir}/conf/fess_config.local.properties"
@@ -121,6 +121,6 @@ strip_keys() {
 # --- sanity check ---
 grep -q '^query\.highlight\.boundary\.position\.detect=false' "${out}" || { echo "ERROR: boundary.position.detect override missing (answers would be truncated at the front)" >&2; exit 1; }
 grep -q '^query\.highlight\.no\.match\.size=' "${out}" || { echo "ERROR: no.match.size override missing (category browsing would show 120-char digests)" >&2; exit 1; }
-grep -q '^rank\.fusion\.engine\.enabled=true' "${out}" || { echo "ERROR: rank.fusion.engine.enabled=true missing (the hybrid search would be fused on the Fess side)" >&2; exit 1; }
+grep -q '^rank\.fusion\.mode=hybrid' "${out}" || { echo "ERROR: rank.fusion.mode=hybrid missing (the demo would search by keyword only)" >&2; exit 1; }
 
 echo "Generated ${out} (base ${base_ref} + $(wc -l < "${keys_file}" | tr -d ' ') overridden keys)"
