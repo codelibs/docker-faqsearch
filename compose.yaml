@@ -2,7 +2,7 @@ services:
   fess01:
     container_name: fess01
     # FESS_IMAGE overrides the image, for a locally built one (.env.example).
-    image: ${FESS_IMAGE:-ghcr.io/codelibs/fess:${FESS_VERSION:-15.10.0}}
+    image: ${FESS_IMAGE:-ghcr.io/codelibs/fess:${FESS_VERSION:-snapshot}}
     ports:
       - "8080:8080"
     depends_on:

@@ -43,14 +43,14 @@ setting() {
 # not through a data store connector like fess-ds-git (codesearch's Git crawl).
 fess_plugins=""
 
-# fess-themes branch to fetch the helpdesk theme from (default: 15.10.x, the
-# branch that matches the Fess 15.10 pinned in .env.example; main, which is the
-# 15.11 line, for Fess 15.11 and for a FESS_VERSION ending in -SNAPSHOT). When
-# fess-themes main moves past 15.11, point 15.11.* at its own branch.
+# fess-themes branch to fetch the helpdesk theme from (default: main, which is
+# the 15.11 line, for the snapshot pinned in .env.example, for Fess 15.11 and
+# for a FESS_VERSION ending in -SNAPSHOT; 15.10.x otherwise). When fess-themes
+# main moves past 15.11, point 15.11.* at its own branch.
 # Override with FESS_THEMES_BRANCH=<branch> to test theme changes from another
 # branch.
 case "$(setting FESS_VERSION)" in
-  *-SNAPSHOT | 15.11.*) default_themes_branch=main ;;
+  "" | snapshot | snapshot-* | *-SNAPSHOT | 15.11.*) default_themes_branch=main ;;
   *) default_themes_branch=15.10.x ;;
 esac
 fess_themes_branch="${FESS_THEMES_BRANCH:-${default_themes_branch}}"
@@ -104,7 +104,9 @@ esac
 install_llm_plugin() {
   plugin_dir=${base_dir}/data/fess/usr/share/fess/app/WEB-INF/plugin
   artifact="fess-llm-${llm_provider}"
-  fess_version=$(setting FESS_VERSION); fess_version="${fess_version:-15.10.0}"
+  fess_version=$(setting FESS_VERSION); fess_version="${fess_version:-snapshot}"
+  # A snapshot image tag names no plugin version: use that of the development line.
+  case "${fess_version}" in snapshot | snapshot-*) fess_version="15.11.0-SNAPSHOT" ;; esac
   local_dir=$(setting LLM_PLUGIN_LOCAL_DIR)
   if [ -n "${local_dir}" ]; then
     jars=()

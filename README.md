@@ -36,8 +36,8 @@ the search itself stays self-contained.
 With an LLM API key (or a local model through Ollama), an **AI summary** card can
 appear above the results: a
 short answer with `[n]` citations to the top results of the same search. It
-needs a Fess build and a theme that are **not released yet** (Fess 15.11), so on
-the default pins it is not there: see [AI summary](#ai-summary-opt-in). Without
+needs Fess 15.11, which is **not released yet**; the default pins follow its
+snapshot build: see [AI summary](#ai-summary-opt-in). Without
 it the demo is plain (hybrid) search and nothing else changes.
 
 ## Architecture / Theme Model
@@ -114,7 +114,7 @@ it the demo is plain (hybrid) search and nothing else changes.
   chunks and stores their vectors (Content Chunk Vector Indexer job); and
   `rank.fusion.mode=hybrid` makes each search one OpenSearch `hybrid`
   query.
-- **AI summary** (needs Fess 15.11, which is not released yet, and the 15.11 theme): `bin/setup.sh` installs the plugin
+- **AI summary** (needs Fess 15.11 and its theme, both from the development line): `bin/setup.sh` installs the plugin
   jar of the chosen LLM provider (default `ollama`), and `bin/fess-entrypoint.sh` switches the
   feature on at container start when that plugin jar is in place (and, for
   `gemini` and `claude`, the provider's API key is set). See
@@ -136,7 +136,7 @@ $ bash ./bin/setup.sh
 
 > **Working on the theme itself?** `setup.sh` fetches `helpdesk` from the
 > public fess-themes repo: the `15.10.x` branch for Fess 15.10 (no AI summary
-> card), and `main` for Fess 15.11 and `-SNAPSHOT` builds. It fetches only when
+> card), and `main` for Fess 15.11 and snapshot builds. It fetches only when
 > `data/fess/themes/helpdesk` does not exist. To fetch again, remove that
 > directory, run `setup.sh`, and recreate Fess with
 > `docker compose -f compose.yaml up -d --force-recreate fess01`: a running
@@ -417,9 +417,9 @@ All of these are required for the card; a key alone is not enough:
 
 | Need | With the default pins | How |
 |---|---|---|
-| Fess with the AI summary API ([fess#4072](https://github.com/codelibs/fess/pull/4072)) | `FESS_VERSION=15.10.0` has none | a Fess build that contains it (merged into `main`, in no release yet): set `FESS_VERSION` (it also selects the `fess_config.properties` base, taken from `main` for a `-SNAPSHOT`) and, until an image with it is published, `FESS_IMAGE` to a locally built one |
-| The helpdesk theme of the 15.11 line (15.11.7, with the card and the new layout; [#121](https://github.com/codelibs/fess-themes/pull/121), [#122](https://github.com/codelibs/fess-themes/pull/122), [#124](https://github.com/codelibs/fess-themes/pull/124)) | the `15.10.x` branch has none | nothing to set with a 15.11 or `-SNAPSHOT` `FESS_VERSION`: `setup.sh` then fetches the `main` branch (`FESS_THEMES_BRANCH` and `FESS_THEMES_REPO` still override it); remove `data/fess/themes/helpdesk` first so it is fetched again, and recreate `fess01` with `docker compose -f compose.yaml up -d --force-recreate fess01` |
-| An LLM plugin jar | none installed | `bin/setup.sh` downloads `fess-llm-<provider>` (default `ollama`) from maven.codelibs.org, checking its SHA-1: the release repository for a released `FESS_VERSION`, the snapshot repository (the newest build) for a `-SNAPSHOT` one. `fess-llm-ollama`, `fess-llm-gemini` and `fess-llm-claude` all have a `15.11.0-SNAPSHOT` there. To use a jar you built yourself, set `LLM_PLUGIN_LOCAL_DIR`. Without the jar, the default provider only warns and the demo stays plain search |
+| Fess with the AI summary API ([fess#4072](https://github.com/codelibs/fess/pull/4072)) | the default `snapshot` image has it | for another build that contains it (merged into `main`, in no release yet): set `FESS_VERSION` (it also selects the `fess_config.properties` base, taken from `main` for a `-SNAPSHOT`) and, until an image with it is published, `FESS_IMAGE` to a locally built one |
+| The helpdesk theme of the 15.11 line (15.11.7, with the card and the new layout; [#121](https://github.com/codelibs/fess-themes/pull/121), [#122](https://github.com/codelibs/fess-themes/pull/122), [#124](https://github.com/codelibs/fess-themes/pull/124)) | fetched by default (the `15.10.x` branch has none) | nothing to set with `snapshot` or a 15.11 `FESS_VERSION`: `setup.sh` then fetches the `main` branch (`FESS_THEMES_BRANCH` and `FESS_THEMES_REPO` still override it); remove `data/fess/themes/helpdesk` first so it is fetched again, and recreate `fess01` with `docker compose -f compose.yaml up -d --force-recreate fess01` |
+| An LLM plugin jar | none installed | `bin/setup.sh` downloads `fess-llm-<provider>` (default `ollama`) from maven.codelibs.org, checking its SHA-1: the release repository for a released `FESS_VERSION`, the snapshot repository (the newest build) for `snapshot` or a `-SNAPSHOT` one. `fess-llm-ollama`, `fess-llm-gemini` and `fess-llm-claude` all have a `15.11.0-SNAPSHOT` there. To use a jar you built yourself, set `LLM_PLUGIN_LOCAL_DIR`. Without the jar, the default provider only warns and the demo stays plain search |
 | An API key | none | none for the default `LLM_PROVIDER=ollama`, which needs an [Ollama server on the host](#local-model-with-ollama) instead; `GEMINI_API_KEY` in `.env` for `gemini` (`ANTHROPIC_API_KEY` for `claude`) |
 
 The summary does not need `rag.chat.enabled` (the `snapshot` image serves it
@@ -438,8 +438,6 @@ from `.env.example`). **`GEMINI_API_KEY` goes only there**: not into
 `compose.yaml`, `conf/`, a command line or any tracked file.
 
 ```properties
-FESS_VERSION=15.11.0-SNAPSHOT
-FESS_IMAGE=ghcr.io/codelibs/fess:snapshot
 LLM_PROVIDER=gemini
 GEMINI_API_KEY=<your key>
 ```
@@ -514,7 +512,7 @@ OLLAMA_MODEL=gemma4:12b-mlx
 ```
 
 `fess-llm-ollama` is downloaded by `setup.sh` (the release for a released `FESS_VERSION`,
-the `15.11.0-SNAPSHOT` build for a snapshot).
+the `15.11.0-SNAPSHOT` build for `snapshot`).
 
 and run `bin/setup.sh` and `docker compose up -d` as above. `fess01` reaches the
 host as `host.docker.internal` (`extra_hosts` in `compose.yaml`). On Linux,
