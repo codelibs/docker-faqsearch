@@ -13,6 +13,14 @@ A snapshot build is not a release: back up the data before you move an existing 
 `FESS_VERSION=snapshot` there (and remove a `FESS_IMAGE` line you no longer need), then follow
 the steps of "To Fess 15.11" below, including fetching the theme again.
 
+`snapshot` is a tag that moves, and `docker compose up` keeps the image that is already on the
+machine. Pull it first, so that Fess matches the configuration and the theme that
+`bin/setup.sh` fetches from their `main` branches:
+
+```bash
+docker compose -f compose.yaml pull fess01
+```
+
 ## To Fess 15.11
 
 **The hybrid search setting changed.** Fess 15.11 replaces

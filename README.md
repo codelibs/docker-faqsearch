@@ -1066,6 +1066,9 @@ settings are the ones named above, which are the settings of the earlier runs' s
 | scale set (31) | 0.871/1/0.927 and 0.903/1/0.942 (two runs) | 0.903/0.968/0.940 | 0.871/1/0.927 |
 | summary check, generated pages in the top five | 31 of 70 | 25 of 70 | 25 of 70 |
 
+The table records that change. The `fess:snapshot` image built on 2026-12-26 measures 0.884/1/0.927 on the general set (15.10.0
+measures 0.907 top-1 on the same content): `when is the garbage collected` comes third.
+
 `ごみの収集日は` now returns `collection-days` first, and `粗大ごみの出し方` returns `bulky-waste` first (it was 6th). The differences on the scale set are
 one question (`星ヶ原区 土砂災害 避難`: the shelter page of the ward is now first and a hazard page second, and both answer it).
 
